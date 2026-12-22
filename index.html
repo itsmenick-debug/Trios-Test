@@ -174,15 +174,15 @@
     }
     .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .acc-list { display: flex; flex-direction: column; gap: 9px; }
+    .acc-list { display: flex; flex-direction: column; gap: 8px; }
     .acc-item {
-      background: #fff; border: 1px solid var(--gray-border); border-radius: 10px; padding: 12px;
+      background: #fff; border: 1px solid #d9e2ec; border-radius: 10px; padding: 12px 13px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
     }
     .acc-item.in-cart { border-color: var(--primary); background: #fffafa; }
     .acc-info { min-width: 0; flex: 1; }
-    .acc-cat { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 0.4px; }
-    .acc-name { font-size: 0.9rem; font-weight: 700; color: var(--secondary); margin: 2px 0; }
+    .acc-name { font-size: 0.9rem; font-weight: 700; color: var(--secondary); margin-bottom: 2px; }
     .acc-meta { font-size: 0.75rem; color: var(--text-muted); }
     .acc-prices { margin-top: 5px; font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 10px; }
     .acc-msrp { font-weight: 800; color: var(--secondary); }
@@ -321,7 +321,7 @@
       <button class="hub-tile" onclick="openMode('EDUGOV')">
         <div class="hub-icon">🏛️</div>
         <h3>EDU / GOV</h3>
-        <p>Government/CHC, Dental Schools (EDU) &amp; Graduate Program</p>
+        <p>Government/CHC &amp; Dental Schools (EDU)</p>
       </button>
 
       <button class="hub-tile" onclick="openMode('DSOGPO')">
@@ -349,7 +349,7 @@
   <!-- VIEW 2: SCANNER CONFIGURATOR (PROMO / EDUGOV / DSOGPO) -->
   <section id="view-config" class="view">
 
-    <!-- Sub-mode selector (EDU/GOV/GRAD or DSO/GPO) -->
+    <!-- Sub-mode selector (EDU/GOV or DSO/GPO) -->
     <div id="subModeWrap" style="display:none;">
       <div class="seg-control" id="subModeControl"></div>
     </div>
@@ -424,9 +424,15 @@
       </div>
     </div>
 
+    <!-- EDU Studio Apps Card (EDU tab only) -->
+    <div class="card" id="eduAppsCard" style="display:none;">
+      <div class="card-title">5. EDU Studio &amp; Ortho Apps</div>
+      <div class="acc-list" id="eduAppsList"></div>
+    </div>
+
     <!-- Attach Accessories / Apps -->
     <div class="card">
-      <div class="card-title">5. Extra Accessories &amp; Studio Apps</div>
+      <div class="card-title" id="extraAccTitle">5. Extra Accessories &amp; Studio Apps</div>
       <button class="addon-btn" onclick="openAccessoriesAddOn()">
         <span>+ Browse Accessories &amp; Apps Catalog</span>
         <span id="attachedCountBadge">0 attached</span>
@@ -452,7 +458,7 @@
       <button class="filter-pill" onclick="setAccFilter('T4', this)">TRIOS 4</button>
       <button class="filter-pill" onclick="setAccFilter('T3', this)">TRIOS 3 / Core</button>
       <button class="filter-pill" onclick="setAccFilter('PC', this)">PCs &amp; Carts</button>
-      <button class="filter-pill" onclick="setAccFilter('APPS', this)">Clinic &amp; Studio Apps</button>
+      <button class="filter-pill" id="accAppsFilterBtn" onclick="setAccFilter('APPS', this)">Clinic &amp; Studio Apps</button>
       <button class="filter-pill" onclick="setAccFilter('SELECTED', this)">Selected Only</button>
     </div>
 
@@ -672,16 +678,6 @@
         T3: { name: "TRIOS 3 Refresh EDU", short: "TRIOS 3", item: "22004004", listMSRP: 18000, price: 13900, cost: 9200, software: eduWarranty },
         TCORE: { name: "TRIOS Core EDU", short: "TRIOS Core", item: "22004014", listMSRP: 12800, price: 9900, cost: 7000, software: eduWarranty }
       }
-    },
-    GRAD: {
-      label: "Graduate Program",
-      code: "40075",
-      scanners: {
-        T6: { name: "TRIOS 6 (Graduate Promo)", short: "TRIOS 6", item: "22003200", listMSRP: 28800, price: 22300, cost: 15600 },
-        T5: { name: "TRIOS 5 (Graduate Promo)", short: "TRIOS 5", item: "22004025", listMSRP: 26700, price: 19600, cost: 14500 },
-        T3: { name: "TRIOS 3 (Graduate Promo)", short: "TRIOS 3", item: "22004000", listMSRP: 18000, price: 13900, cost: 9200 },
-        TCORE: { name: "TRIOS Core (Graduate Promo)", short: "TRIOS Core", item: "22004010", listMSRP: 12800, price: 9900, cost: 7000 }
-      }
     }
   };
 
@@ -739,23 +735,28 @@
     { id: "20000256", cat: "PC", catLabel: "PCs & Carts", name: "HP ZBook X G1i w/ 3-Yr Support (T3/Core)", cost: 2520, msrp: 2750 },
     { id: "22003210", cat: "PC", catLabel: "PCs & Carts", name: "TRIOS MOVE Pro (Standalone Cart)", cost: 6800, msrp: 8000 },
     { id: "22002375", cat: "PC", catLabel: "PCs & Carts", name: "TRIOS MOVE+ (Standalone Cart)", cost: 6100, msrp: 7200 },
-    // Clinic & Studio Apps
-    { id: "85240040", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner (1 Seat)", cost: 795, msrp: 1230, note: "Yr 2+ sub: $185/yr" },
-    { id: "80245500", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Orthodontic Planner (2 Seats)", cost: 795, msrp: 1230, note: "Yr 2+ sub: $485/yr" },
-    { id: "80241166", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Design Studio (1 Seat)", cost: 745, msrp: 1500, note: "Yr 2+ sub: $1,500/yr" },
-    { id: "85240081", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Studio (1 Seat)", cost: 1005, msrp: 2000, note: "Yr 2+ sub: $2,000/yr" },
-    { id: "80245531", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Clear Aligner Studio (2 Seats + 1250 exports)", cost: 2110, msrp: 3030, note: "Yr 2+ sub: $720/yr" },
-    { id: "80241398", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Splint Studio (1 Seat)", cost: 385, msrp: 770, note: "Yr 2+ sub: $770/yr" },
-    { id: "85240041", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner Additional Seat", cost: 615, msrp: 960, note: "Yr 2+ sub: $135/yr" },
-    { id: "80248041", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Upgrade: Implant Planner -> Implant Studio", cost: 205, msrp: 260 },
-    { id: "80248610", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Upgrade: Ortho Planner -> Clear Aligner Studio", cost: 1315, msrp: 1800 },
-    { id: "80241434", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Inbox (1,200 Cases/yr - Standalone)", cost: 210, msrp: 280 },
-    { id: "80241435", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Inbox (6,000 Cases/yr - Standalone)", cost: 630, msrp: 840 },
-    { id: "80241436", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Inbox (Unlimited - Standalone)", cost: 840, msrp: 1120 },
-    { id: "85240030", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner Standalone (New Dongle)", cost: 2420, msrp: 3600 },
-    { id: "85240032", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner Standalone Add'l Seat", cost: 1930, msrp: 2880 },
-    { id: "80245512", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Orthodontic Planner Standalone (New Dongle)", cost: 2350, msrp: 3600 },
-    { id: "80245541", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Clear Aligner Studio Standalone (New Dongle)", cost: 6380, msrp: 9040 }
+    // Clinic & Studio Apps (Commercial)
+    { id: "85240040", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Implant Planner (1 Seat)", cost: 795, msrp: 1230, note: "Yr 2+ sub: $185/yr" },
+    { id: "80245500", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Orthodontic Planner (2 Seats)", cost: 795, msrp: 1230, note: "Yr 2+ sub: $485/yr" },
+    { id: "80241166", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "TRIOS Design Studio (1 Seat)", cost: 745, msrp: 1500, note: "Yr 2+ sub: $1,500/yr" },
+    { id: "85240081", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Implant Studio (1 Seat)", cost: 1005, msrp: 2000, note: "Yr 2+ sub: $2,000/yr" },
+    { id: "80245531", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Clear Aligner Studio (2 Seats + 1250 exports)", cost: 2110, msrp: 3030, note: "Yr 2+ sub: $720/yr" },
+    { id: "80241398", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Splint Studio (1 Seat)", cost: 385, msrp: 770, note: "Yr 2+ sub: $770/yr" },
+    { id: "85240041", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Implant Planner Additional Seat", cost: 615, msrp: 960, note: "Yr 2+ sub: $135/yr" },
+    { id: "80248041", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Upgrade: Implant Planner -> Implant Studio", cost: 205, msrp: 260 },
+    { id: "80248610", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Upgrade: Ortho Planner -> Clear Aligner Studio", cost: 1315, msrp: 1800 },
+    { id: "80241434", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "TRIOS Inbox (1,200 Cases/yr - Standalone)", cost: 210, msrp: 280 },
+    { id: "80241435", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "TRIOS Inbox (6,000 Cases/yr - Standalone)", cost: 630, msrp: 840 },
+    { id: "80241436", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "TRIOS Inbox (Unlimited - Standalone)", cost: 840, msrp: 1120 },
+    { id: "85240030", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Implant Planner Standalone (New Dongle)", cost: 2420, msrp: 3600 },
+    { id: "85240032", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Implant Planner Standalone Add'l Seat", cost: 1930, msrp: 2880 },
+    { id: "80245512", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Orthodontic Planner Standalone (New Dongle)", cost: 2350, msrp: 3600 },
+    { id: "80245541", cat: "APPS", catLabel: "Clinic & Studio Apps", commercialOnly: true, name: "Clear Aligner Studio Standalone (New Dongle)", cost: 6380, msrp: 9040 },
+    // EDU Studio Apps (Education Edition - 26.1 Pricelist Page 7)
+    { id: "82242095", cat: "APPS", catLabel: "EDU Studio Apps", eduOnly: true, name: "Studio Suite EDU (50 Seats, 2,500 Saves)", cost: 4000, msrp: 5870, note: "Implant, Splint & TRIOS Design Studio + Dx Plus* · Renewal FOC" },
+    { id: "82242096", cat: "APPS", catLabel: "EDU Studio Apps", eduOnly: true, name: "Studio Suite EDU - Single Seat (100 Saves)", cost: 400, msrp: 590, note: "Implant, Splint & TRIOS Design Studio + Dx Plus* · Renewal FOC" },
+    { id: "82242097", cat: "APPS", catLabel: "EDU Studio Apps", eduOnly: true, name: "Ortho Suite EDU (50 Seats, 2,500 Saves)", cost: 2000, msrp: 2930, note: "Clear Aligner Studio, Appliance Designer & Ortho Planner + Dx Plus* · Renewal FOC" },
+    { id: "82242098", cat: "APPS", catLabel: "EDU Studio Apps", eduOnly: true, name: "Ortho Suite EDU - Single Seat (100 Saves)", cost: 200, msrp: 295, note: "Clear Aligner Studio, Appliance Designer & Ortho Planner + Dx Plus* · Renewal FOC" }
   ];
 
   // --- APP STATE ---
@@ -778,9 +779,24 @@
     return "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
   }
 
+  function isEduContext() {
+    return state.mode === "EDUGOV" && state.subMode === "EDU";
+  }
+
+  function cleanIncompatibleApps() {
+    const inEdu = isEduContext();
+    Object.keys(state.cart).forEach(id => {
+      const item = ACCESSORIES_CATALOG.find(x => x.id === id);
+      if (!item) return;
+      if (inEdu && item.commercialOnly) delete state.cart[id];
+      if (!inEdu && item.eduOnly) delete state.cart[id];
+    });
+  }
+
   function toggleDealerMode() {
     const on = document.getElementById("dealerToggle").checked;
     document.body.classList.toggle("show-dealer-pricing", on);
+    if (state.view === "config" && isEduContext()) renderEduAppsCard();
     if (state.view === "accessories") renderAccessories();
     if (state.view === "quote") renderQuote();
   }
@@ -806,7 +822,7 @@
       backBtn.style.display = "inline-flex";
       backBtn.textContent = "← Home";
       bottomBar.classList.add("visible");
-      const titles = { PROMO: "Q4 Promotions", EDUGOV: "EDU / GOV / Grad", DSOGPO: "DSO & GPO Pricing" };
+      const titles = { PROMO: "Q4 Promotions", EDUGOV: "EDU / GOV", DSOGPO: "DSO & GPO Pricing" };
       title.textContent = titles[state.mode];
       sub.textContent = "Configure Scanner & Hardware";
     } else if (viewName === "accessories") {
@@ -858,6 +874,7 @@
     if (mode === "EDUGOV") state.subMode = "GOV";
     if (mode === "DSOGPO") { state.subMode = "DSO"; state.tier = "T1"; }
 
+    cleanIncompatibleApps();
     setupSubModes();
     setView("config");
   }
@@ -865,6 +882,7 @@
   function openAccessoriesStandalone() {
     state.mode = "ACCESSORIES";
     state.accAddOnMode = false;
+    cleanIncompatibleApps();
     document.getElementById("addonModeBanner").style.display = "none";
     setView("accessories");
     renderAccessories();
@@ -896,13 +914,12 @@
       wrap.style.display = "block";
       [
         { key: "GOV", label: "Gov / CHC" },
-        { key: "EDU", label: "EDU" },
-        { key: "GRAD", label: "Graduate" }
+        { key: "EDU", label: "EDU" }
       ].forEach(item => {
         const btn = document.createElement("button");
         btn.className = "seg-btn" + (state.subMode === item.key ? " active" : "");
         btn.textContent = item.label;
-        btn.onclick = () => { state.subMode = item.key; setupSubModes(); };
+        btn.onclick = () => { state.subMode = item.key; cleanIncompatibleApps(); setupSubModes(); };
         ctrl.appendChild(btn);
       });
     } else if (state.mode === "DSOGPO") {
@@ -1074,16 +1091,57 @@
     if (next <= 0) delete state.cart[id];
     else state.cart[id] = next;
     if (state.view === "accessories") renderAccessories();
+    if (state.view === "config" && isEduContext()) renderEduAppsCard();
     renderAttachedChips();
     updateBottomBar();
+  }
+
+  function renderEduAppsCard() {
+    const card = document.getElementById("eduAppsCard");
+    const list = document.getElementById("eduAppsList");
+    const extraTitle = document.getElementById("extraAccTitle");
+    if (!isEduContext()) {
+      card.style.display = "none";
+      extraTitle.textContent = "5. Extra Accessories & Studio Apps";
+      return;
+    }
+    card.style.display = "block";
+    extraTitle.textContent = "6. Extra Accessories";
+    list.innerHTML = "";
+    ACCESSORIES_CATALOG.filter(item => item.eduOnly).forEach(item => {
+      const qty = state.cart[item.id] || 0;
+      const div = document.createElement("div");
+      div.className = "acc-item" + (qty > 0 ? " in-cart" : "");
+      div.innerHTML = `
+        <div class="acc-info">
+          <div class="acc-name">${item.name}</div>
+          <div class="acc-meta">SKU #${item.id}${item.note ? " · " + item.note : ""}</div>
+          <div class="acc-prices">
+            <span class="acc-msrp">MSRP: ${formatMoney(item.msrp)}</span>
+            <span class="acc-cost dealer-only">Cost: ${formatMoney(item.cost)}</span>
+          </div>
+        </div>
+        <div class="stepper">
+          <button onclick="updateCartQty('${item.id}', -1)">−</button>
+          <span>${qty}</span>
+          <button onclick="updateCartQty('${item.id}', 1)">+</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
   }
 
   function renderAccessories() {
     const q = (document.getElementById("accSearch").value || "").trim().toLowerCase();
     const list = document.getElementById("accList");
+    const inEdu = isEduContext();
+    const appsBtn = document.getElementById("accAppsFilterBtn");
+    if (appsBtn) appsBtn.textContent = inEdu ? "EDU Studio Apps" : "Clinic & Studio Apps";
     list.innerHTML = "";
 
     const filtered = ACCESSORIES_CATALOG.filter(item => {
+      if (inEdu && item.commercialOnly) return false;
+      if (!inEdu && item.eduOnly) return false;
       if (state.accFilter === "SELECTED" && !state.cart[item.id]) return false;
       if (state.accFilter !== "ALL" && state.accFilter !== "SELECTED" && item.cat !== state.accFilter) return false;
       if (q && !item.name.toLowerCase().includes(q) && !item.id.toLowerCase().includes(q)) return false;
@@ -1101,7 +1159,6 @@
       div.className = "acc-item" + (qty > 0 ? " in-cart" : "");
       div.innerHTML = `
         <div class="acc-info">
-          <div class="acc-cat">${item.catLabel}</div>
           <div class="acc-name">${item.name}</div>
           <div class="acc-meta">SKU #${item.id}${item.note ? " · " + item.note : ""}</div>
           <div class="acc-prices">
@@ -1230,7 +1287,7 @@
         const sc = grp.scanners[state.scanner];
         scName = sc.name; scItem = sc.item; scList = sc.listMSRP; scPrice = sc.price; scCost = sc.cost;
         swList = sc.software || [];
-        poCode = grp.code; badgeText = state.subMode === "GRAD" ? `PROMO CODE: ${grp.code}` : `SEGMENT: ${grp.code}`;
+        poCode = grp.code; badgeText = `SEGMENT: ${grp.code}`;
 
         if (state.subMode === "EDU") {
           notes.push({
@@ -1241,15 +1298,6 @@
               `<strong>Warranty:</strong> Includes 1st year standard warranty plus the 2-Year Extended Warranty (#99000101).`
             ],
             plain: ["[EDU NOTES]", "* Exclusively for accredited schools/residency clinics. Includes 2-Yr Extended Warranty (#99000101)."]
-          });
-        } else if (state.subMode === "GRAD") {
-          notes.push({
-            type: "blue",
-            title: "Graduate Program Requirements (Code: 40075)",
-            items: [
-              `<strong>Eligibility:</strong> Recent graduates within 6 months of graduation or full-time faculty of accredited educational institutions.`
-            ],
-            plain: ["[GRADUATE PROGRAM - CODE 40075]", "* Eligible for graduates within 6 months of graduation or full-time faculty."]
           });
         } else {
           notes.push({
@@ -1374,8 +1422,8 @@
         invoiceTotal -= customCredit;
       }
 
-      // Standard Perks Box (for Promo & Grad)
-      if (state.mode === "PROMO" || (state.mode === "EDUGOV" && state.subMode === "GRAD")) {
+      // Standard Perks Box (for Promo)
+      if (state.mode === "PROMO") {
         notes.push({
           type: "green",
           title: "Included with This Configuration",
@@ -1423,6 +1471,7 @@
   }
 
   function renderAll() {
+    renderEduAppsCard();
     renderAttachedChips();
     updateBottomBar();
   }
