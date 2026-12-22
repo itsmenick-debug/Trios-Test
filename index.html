@@ -409,17 +409,17 @@
       </div>
     </div>
 
-    <!-- Ready Tips & Custom Credit -->
+    <!-- Scanner Tips (Ready & Reusable) -->
     <div class="card">
-      <div class="card-title">4. Ready Tips &amp; Dealer Credit</div>
+      <div class="card-title">4. Scanner Tips</div>
       <div class="grid-2">
         <div class="form-group">
-          <label id="readyTipsLabel">Ready Tips ($50 | $34)</label>
+          <label id="readyTipsLabel">Ready Tips ($50<span class="dealer-only"> | $34</span>)</label>
           <input type="number" id="readyTipsQty" min="0" value="0" oninput="renderAll()">
         </div>
         <div class="form-group">
-          <label>Custom Credit ($)</label>
-          <input type="number" id="customDiscount" value="0" oninput="renderAll()">
+          <label id="reusableTipsLabel">T5/6 Tips 3-Pk ($495<span class="dealer-only"> | $470</span>)</label>
+          <input type="number" id="reusableTipsQty" min="0" value="0" oninput="renderAll()">
         </div>
       </div>
     </div>
@@ -625,6 +625,37 @@
     NONE: { name: "No PC / Existing Approved Hardware", item: "-", msrp: 0, cost: 0 }
   };
 
+  const REUSABLE_TIPS_DB = {
+    T56: {
+      name: "TRIOS 5/6 Reusable Tips (3-Pack)",
+      short: "T5/6 Tips 3-Pk",
+      item: "22002381",
+      listMSRP: 495,
+      price: 495,
+      cost: 470,
+      dso: {
+        T1: { price: 400, cost: 380 },
+        T2: { price: 380, cost: 360 },
+        T3: { price: 340, cost: 325 },
+        T4: { price: 320, cost: 305 }
+      }
+    },
+    T3: {
+      name: "TRIOS 3 Reusable Tips (3-Pack)",
+      short: "T3 Tips 3-Pk",
+      item: "22002388",
+      listMSRP: 565,
+      price: 565,
+      cost: 375,
+      dso: {
+        T1: { price: 460, cost: 345 },
+        T2: { price: 440, cost: 330 },
+        T3: { price: 400, cost: 300 },
+        T4: { price: 360, cost: 270 }
+      }
+    }
+  };
+
   const PROMO_SCANNERS = {
     T6: {
       name: "TRIOS 6 Intraoral Scanner", short: "TRIOS 6", item: "22003200", listMSRP: 28800,
@@ -781,6 +812,40 @@
 
   function isEduContext() {
     return state.mode === "EDUGOV" && state.subMode === "EDU";
+  }
+
+  function getReusableTipSpec() {
+    const key = (state.scanner === "T3" || state.scanner === "TCORE") ? "T3" : "T56";
+    const base = REUSABLE_TIPS_DB[key];
+    const isDSO = (state.mode === "DSOGPO" && state.subMode === "DSO");
+    if (isDSO && base.dso[state.tier]) {
+      return {
+        name: base.name,
+        short: base.short,
+        item: base.item,
+        listMSRP: base.listMSRP,
+        price: base.dso[state.tier].price,
+        cost: base.dso[state.tier].cost,
+        isDsoPrice: true
+      };
+    }
+    return {
+      name: base.name,
+      short: base.short,
+      item: base.item,
+      listMSRP: base.listMSRP,
+      price: base.price,
+      cost: base.cost,
+      isDsoPrice: false
+    };
+  }
+
+  function updateTipLabels() {
+    const rt = getReusableTipSpec();
+    const el = document.getElementById("reusableTipsLabel");
+    if (el) {
+      el.innerHTML = `${rt.short} (${formatMoney(rt.price)}<span class="dealer-only"> | ${formatMoney(rt.cost)}</span>)`;
+    }
   }
 
   function cleanIncompatibleApps() {
@@ -1215,7 +1280,7 @@
       const pcKey = document.getElementById("pcSelect").value || "NONE";
       const pc = PC_DB[pcKey];
       const tipsQty = parseInt(document.getElementById("readyTipsQty").value) || 0;
-      const customCredit = parseFloat(document.getElementById("customDiscount").value) || 0;
+      const reusableTipsQty = parseInt(document.getElementById("reusableTipsQty").value) || 0;
       const isDSO = (state.mode === "DSOGPO" && state.subMode === "DSO");
 
       let scName, scItem, scList, scPrice, scCost, swList = [], kit = null;
@@ -1416,10 +1481,21 @@
         listTotal += 75 * tipsQty; invoiceTotal += 50 * tipsQty; totalCost += 34 * tipsQty;
       }
 
-      // Push Custom Credit
-      if (customCredit > 0) {
-        lines.push({ name: "Dealer Custom Credit / Adjustment", sub: "", cost: 0, msrp: 0, price: -customCredit, isCredit: true });
-        invoiceTotal -= customCredit;
+      // Push Reusable Tips (3-Pack)
+      if (reusableTipsQty > 0) {
+        const rt = getReusableTipSpec();
+        const subPrefix = rt.isDsoPrice ? `DSO ${DSO_TIERS[state.tier].label} · ` : "";
+        lines.push({
+          name: `${rt.name} (${reusableTipsQty} box${reusableTipsQty > 1 ? "es" : ""})`,
+          sub: `${subPrefix}Item #${rt.item}`,
+          cost: rt.cost * reusableTipsQty,
+          msrp: rt.listMSRP * reusableTipsQty,
+          price: rt.price * reusableTipsQty
+        });
+        itemCodes.push(`${rt.item} (×${reusableTipsQty})`);
+        listTotal += rt.listMSRP * reusableTipsQty;
+        invoiceTotal += rt.price * reusableTipsQty;
+        totalCost += rt.cost * reusableTipsQty;
       }
 
       // Standard Perks Box (for Promo)
@@ -1471,6 +1547,7 @@
   }
 
   function renderAll() {
+    updateTipLabels();
     renderEduAppsCard();
     renderAttachedChips();
     updateBottomBar();
@@ -1621,7 +1698,7 @@
     state.cart = {};
     state.scannerQty = 1;
     document.getElementById("readyTipsQty").value = 0;
-    document.getElementById("customDiscount").value = 0;
+    document.getElementById("reusableTipsQty").value = 0;
     document.getElementById("drName").value = "";
     document.getElementById("practiceName").value = "";
     setView("home");
