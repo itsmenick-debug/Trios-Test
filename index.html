@@ -436,8 +436,8 @@
     <!-- Scanner Tips (Ready & Reusable) -->
     <div class="card" id="tipsCard">
       <div class="card-title">4. Scanner Tips</div>
-      <div class="grid-2">
-        <div class="form-group">
+      <div class="grid-2" id="tipsGrid">
+        <div class="form-group" id="readyTipsGroup">
           <label id="readyTipsLabel">Ready Tips ($50<span class="dealer-only"> | $34</span>)</label>
           <input type="number" id="readyTipsQty" min="0" value="0" oninput="renderAll()">
         </div>
@@ -901,6 +901,11 @@
     if (el) {
       el.innerHTML = `${rt.short} (${formatMoney(rt.price)}<span class="dealer-only"> | ${formatMoney(rt.cost)}</span>)`;
     }
+    const isT3OrCore = (state.scanner === "T3" || state.scanner === "TCORE");
+    const readyGroup = document.getElementById("readyTipsGroup");
+    const tipsGrid = document.getElementById("tipsGrid");
+    if (readyGroup) readyGroup.style.display = isT3OrCore ? "none" : "block";
+    if (tipsGrid) tipsGrid.style.gridTemplateColumns = isT3OrCore ? "1fr" : "1fr 1fr";
   }
 
   function cleanIncompatibleApps() {
@@ -1366,7 +1371,8 @@
     if (state.mode !== "ACCESSORIES") {
       const pcKey = document.getElementById("pcSelect").value || "NONE";
       const pc = PC_DB[pcKey];
-      const tipsQty = state.mode === "LABCAPEX" ? 0 : (parseInt(document.getElementById("readyTipsQty").value) || 0);
+      const isT3OrCore = (state.scanner === "T3" || state.scanner === "TCORE");
+      const tipsQty = (state.mode === "LABCAPEX" || isT3OrCore) ? 0 : (parseInt(document.getElementById("readyTipsQty").value) || 0);
       const reusableTipsQty = state.mode === "LABCAPEX" ? 0 : (parseInt(document.getElementById("reusableTipsQty").value) || 0);
       const isDSO = (state.mode === "DSOGPO" && state.subMode === "DSO");
 
