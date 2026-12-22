@@ -1164,9 +1164,15 @@
     const prev = sel.value;
     sel.innerHTML = "";
     const isDSO = (state.mode === "DSOGPO" && state.subMode === "DSO");
+    const isCapEx = (state.mode === "LABCAPEX");
 
     Object.entries(PC_DB).forEach(([k, pc]) => {
-      if (pc.onlyFor && !pc.onlyFor.includes(state.scanner)) return;
+      if (isCapEx) {
+        const requiredPc = (state.scanner === "T3") ? "HP_ZBOOK" : "DELL_PRO";
+        if (k !== requiredPc) return;
+      } else if (pc.onlyFor && !pc.onlyFor.includes(state.scanner)) {
+        return;
+      }
       const msrp = (isDSO && pc.dsoMsrp) ? pc.dsoMsrp : pc.msrp;
       const cost = (isDSO && pc.dsoCost) ? pc.dsoCost : pc.cost;
       const opt = document.createElement("option");
