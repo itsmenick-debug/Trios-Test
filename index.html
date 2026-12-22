@@ -434,7 +434,7 @@
     </div>
 
     <!-- Scanner Tips (Ready & Reusable) -->
-    <div class="card">
+    <div class="card" id="tipsCard">
       <div class="card-title">4. Scanner Tips</div>
       <div class="grid-2">
         <div class="form-group">
@@ -455,7 +455,7 @@
     </div>
 
     <!-- Attach Accessories / Apps -->
-    <div class="card">
+    <div class="card" id="extraAccCard">
       <div class="card-title" id="extraAccTitle">5. Extra Accessories &amp; Studio Apps</div>
       <button class="addon-btn" onclick="openAccessoriesAddOn()">
         <span>+ Browse Accessories &amp; Apps Catalog</span>
@@ -1076,6 +1076,8 @@
     promoCard.style.display = state.mode === "PROMO" ? "block" : "none";
     dsoTradeCard.style.display = (state.mode === "DSOGPO" && state.subMode === "DSO") ? "block" : "none";
     qtyWrap.style.display = (state.mode === "DSOGPO" || state.mode === "LABCAPEX") ? "inline-flex" : "none";
+    document.getElementById("tipsCard").style.display = state.mode === "LABCAPEX" ? "none" : "block";
+    document.getElementById("extraAccCard").style.display = state.mode === "LABCAPEX" ? "none" : "block";
 
     if (state.mode === "DSOGPO") {
       tierCard.style.display = "block";
@@ -1364,8 +1366,8 @@
     if (state.mode !== "ACCESSORIES") {
       const pcKey = document.getElementById("pcSelect").value || "NONE";
       const pc = PC_DB[pcKey];
-      const tipsQty = parseInt(document.getElementById("readyTipsQty").value) || 0;
-      const reusableTipsQty = parseInt(document.getElementById("reusableTipsQty").value) || 0;
+      const tipsQty = state.mode === "LABCAPEX" ? 0 : (parseInt(document.getElementById("readyTipsQty").value) || 0);
+      const reusableTipsQty = state.mode === "LABCAPEX" ? 0 : (parseInt(document.getElementById("reusableTipsQty").value) || 0);
       const isDSO = (state.mode === "DSOGPO" && state.subMode === "DSO");
 
       let scName, scItem, scList, scPrice, scCost, swList = [], kit = null;
@@ -1641,8 +1643,8 @@
       poCode = "STANDARD";
     }
 
-    // Push Accessories Cart Items (Works for BOTH Standalone and Add-On!)
-    Object.entries(state.cart).forEach(([id, cQty]) => {
+    // Push Accessories Cart Items (Works for Standalone and Add-On, excluded in Lab CapEx)
+    if (state.mode !== "LABCAPEX") Object.entries(state.cart).forEach(([id, cQty]) => {
       const item = ACCESSORIES_CATALOG.find(x => x.id === id);
       if (!item) return;
       lines.push({
@@ -1674,7 +1676,7 @@
 
   function updateBottomBar() {
     const q = calculateQuote();
-    const accCount = Object.values(state.cart).reduce((a, b) => a + b, 0);
+    const accCount = state.mode === "LABCAPEX" ? 0 : Object.values(state.cart).reduce((a, b) => a + b, 0);
     const lbl = document.getElementById("bbLabel");
     const price = document.getElementById("bbPrice");
     const btn = document.getElementById("bbActionBtn");
