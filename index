@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>3Shape TRIOS Quote Builder</title>
+  <style>
+    :root {
+      --primary: #c8102e;
+      --primary-dark: #9e0c24;
+      --primary-soft: #fff5f5;
+      --secondary: #1a202c;
+      --accent: #2b6cb0;
+      --bg: #edf2f7;
+      --card: #ffffff;
+      --gray-bg: #f7fafc;
+      --gray-border: #e2e8f0;
+      --text-dark: #2d3748;
+      --text-muted: #718096;
+      --green: #276749;
+      --dealer-blue: #2b6cb0;
+      --dealer-bg: #ebf8ff;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text-dark); padding-bottom: 92px; min-height: 100vh; }
+
+    /* Sticky Top App Bar */
+    .top-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: #fff; border-bottom: 1px solid var(--gray-border);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .back-btn {
+      background: var(--gray-bg); border: 1px solid var(--gray-border); color: var(--text-dark);
+      padding: 7px 11px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      display: none; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .back-btn:active { background: #e2e8f0; }
+    .brand-title { font-size: 1.05rem; font-weight: 800; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    /* Compact Dealer Toggle in Header */
+    .dealer-pill {
+      display: flex; align-items: center; gap: 7px;
+      background: var(--dealer-bg); border: 1px solid #bee3f8;
+      padding: 5px 9px; border-radius: 999px; flex-shrink: 0;
+    }
+    .dealer-pill span { font-size: 0.74rem; font-weight: 700; color: var(--dealer-blue); }
+    .toggle-switch { position: relative; width: 38px; height: 22px; display: inline-block; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e0; border-radius: 22px; transition: .25s; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .25s; }
+    input:checked + .slider { background: var(--dealer-blue); }
+    input:checked + .slider:before { transform: translateX(16px); }
+
+    /* Main Container */
+    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Home Hub */
+    .hero-card {
+      background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+      color: #fff; border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .hero-card h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 3px; }
+    .hero-card p { font-size: 0.8rem; color: #cbd5e0; }
+    .hero-badge { background: var(--primary); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 5px 9px; border-radius: 6px; white-space: nowrap; }
+
+    .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hub-tile {
+      background: #fff; border: 1.5px solid var(--gray-border); border-radius: var(--radius);
+      padding: 18px 14px; text-align: left; cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04); transition: transform 0.12s, border-color 0.15s;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .hub-tile:active { transform: scale(0.98); border-color: var(--primary); }
+    .hub-icon {
+      width: 42px; height: 42px; border-radius: 10px; background: var(--primary-soft);
+      color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+    }
+    .hub-tile h3 { font-size: 1rem; font-weight: 800; color: var(--secondary); }
+    .hub-tile p { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+
+    .quick-cart-banner {
+      margin-top: 14px; background: #fff; border: 1.5px solid var(--primary); border-radius: var(--radius);
+      padding: 12px 14px; display: none; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: #fff; border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid var(--gray-border);
+    }
+    .card-title {
+      font-size: 0.85rem; font-weight: 800; color: var(--secondary); text-transform: uppercase;
+      letter-spacing: 0.4px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Segmented Tabs & Pills */
+    .seg-control {
+      display: flex; background: #e2e8f0; padding: 4px; border-radius: 10px; gap: 4px; margin-bottom: 12px;
+    }
+    .seg-btn {
+      flex: 1; border: none; background: transparent; padding: 9px 6px; border-radius: 7px;
+      font-size: 0.82rem; font-weight: 700; color: var(--text-dark); cursor: pointer; transition: all 0.15s;
+    }
+    .seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      flex: 1; min-width: 82px; padding: 10px 8px; border-radius: 9px;
+      border: 1.5px solid var(--gray-border); background: #fff; color: var(--text-dark);
+      font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; transition: all 0.15s;
+    }
+    .pill-btn small { display: block; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+    .pill-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .pill-btn.active small { color: var(--primary-dark); }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
+    input[type="text"], input[type="date"], input[type="number"], input[type="search"], select {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--gray-border); border-radius: 8px;
+      font-size: 0.92rem; background: #fff; color: var(--text-dark);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Stepper */
+    .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--gray-border); border-radius: 8px; overflow: hidden; background: #fff; }
+    .stepper button {
+      width: 36px; height: 36px; border: none; background: var(--gray-bg); font-size: 1.1rem;
+      font-weight: 800; color: var(--secondary); cursor: pointer;
+    }
+    .stepper button:active { background: #e2e8f0; }
+    .stepper span { min-width: 34px; text-align: center; font-weight: 800; font-size: 0.92rem; }
+
+    /* Add-On Accessories Button inside Configurator */
+    .addon-btn {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1.5px dashed var(--accent);
+      background: var(--dealer-bg); color: var(--dealer-blue); font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .addon-btn:active { opacity: 0.85; }
+    .addon-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .addon-chip {
+      background: var(--gray-bg); border: 1px solid var(--gray-border); border-radius: 6px;
+      padding: 4px 8px; font-size: 0.76rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .addon-chip button { border: none; background: none; color: var(--primary); font-weight: 800; cursor: pointer; font-size: 0.9rem; }
+
+    /* Accessories Catalog */
+    .addon-mode-banner {
+      background: #1a202c; color: #fff; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px;
+      display: none; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem;
+    }
+    .addon-mode-banner button {
+      background: var(--primary); color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; cursor: pointer;
+    }
+    .filter-scroll {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      white-space: nowrap; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--gray-border);
+      background: #fff; color: var(--text-dark); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .acc-list { display: flex; flex-direction: column; gap: 9px; }
+    .acc-item {
+      background: #fff; border: 1px solid var(--gray-border); border-radius: 10px; padding: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .acc-item.in-cart { border-color: var(--primary); background: #fffafa; }
+    .acc-info { min-width: 0; flex: 1; }
+    .acc-cat { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 0.4px; }
+    .acc-name { font-size: 0.9rem; font-weight: 700; color: var(--secondary); margin: 2px 0; }
+    .acc-meta { font-size: 0.75rem; color: var(--text-muted); }
+    .acc-prices { margin-top: 5px; font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 10px; }
+    .acc-msrp { font-weight: 800; color: var(--secondary); }
+    .acc-cost { font-weight: 700; color: var(--dealer-blue); }
+
+    /* Quote Preview */
+    .drawer-toggle {
+      width: 100%; background: var(--gray-bg); border: 1px solid var(--gray-border); border-radius: 8px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.84rem; font-weight: 700; color: var(--secondary); cursor: pointer; margin-bottom: 12px;
+    }
+    .drawer-body { display: none; margin-bottom: 12px; padding: 12px; background: var(--gray-bg); border-radius: 8px; border: 1px solid var(--gray-border); }
+    .drawer-body.open { display: block; }
+
+    .quote-header { border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .quote-header h2 { color: var(--primary); font-size: 1.15rem; font-weight: 800; }
+    .quote-client { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-top: 3px; }
+    .quote-client strong { color: var(--text-dark); }
+    .badge-promo { background: #feebc8; color: #7b341e; padding: 4px 8px; border-radius: 5px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+
+    .dealer-margins-box {
+      background: var(--dealer-bg); border: 1.5px dashed var(--dealer-blue); border-radius: 9px;
+      padding: 11px 13px; margin-bottom: 12px; font-size: 0.82rem;
+    }
+    .dealer-margins-box h4 {
+      color: var(--dealer-blue); margin-bottom: 7px; font-size: 0.84rem;
+      display: flex; justify-content: space-between; border-bottom: 1px solid #bee3f8; padding-bottom: 4px;
+    }
+    .dealer-data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.78rem; }
+    .dealer-data-grid div span { color: var(--text-muted); display: block; }
+    .dealer-data-grid div strong { color: var(--text-dark); font-size: 0.88rem; }
+
+    .pricing-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 0.84rem; }
+    .pricing-table th { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--gray-border); color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
+    .pricing-table td { padding: 8px 4px; border-bottom: 1px solid var(--gray-bg); vertical-align: top; }
+    .pricing-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pricing-table .dealer-col { color: var(--dealer-blue); font-weight: 700; background: #f7fafc; }
+
+    .totals-area { background: var(--gray-bg); padding: 12px; border-radius: 9px; margin-bottom: 12px; }
+    .total-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 0.86rem; }
+    .total-row.savings { color: #c53030; font-weight: 600; font-size: 0.8rem; }
+    .total-row.grand { font-size: 1.05rem; font-weight: 800; color: var(--primary); border-top: 2px solid var(--gray-border); padding-top: 7px; margin-top: 5px; }
+    .total-row.rebate-row { color: var(--green); font-weight: 700; }
+    .total-row.net-row { font-size: 1.05rem; font-weight: 800; color: var(--secondary); border-top: 1px dashed #cbd5e0; padding-top: 7px; margin-top: 5px; }
+
+    .info-box {
+      font-size: 0.76rem; color: #4a5568; background: #f0fff4; border: 1px solid #9ae6b4;
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; line-height: 1.4;
+    }
+    .info-box ul { margin-left: 16px; margin-top: 4px; }
+    .info-box li { margin-bottom: 3px; }
+    .info-box a { color: var(--accent); font-weight: 700; text-decoration: underline; }
+    .info-box.blue { background: #ebf8ff; border-color: #90cdf4; color: #2a4365; }
+    .info-box.red { background: #fff5f5; border-color: #feb2b2; color: #742a2a; }
+
+    .action-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn {
+      padding: 12px 10px; border: none; border-radius: 9px; font-weight: 800; cursor: pointer;
+      font-size: 0.88rem; text-align: center;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--gray-border); color: var(--text-dark); }
+    .btn-ghost { grid-column: 1 / -1; background: transparent; color: var(--text-muted); font-size: 0.8rem; padding: 8px; }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: #1a202c; color: #fff; padding: 10px 16px;
+      display: none; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+    }
+    .bottom-bar.visible { display: flex; }
+    .bottom-bar-inner { max-width: 780px; width: 100%; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .bb-label { font-size: 0.7rem; color: #a0aec0; text-transform: uppercase; font-weight: 700; }
+    .bb-price { font-size: 1.2rem; font-weight: 800; color: #fff; }
+    .bb-btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px 18px;
+      border-radius: 9px; font-weight: 800; font-size: 0.9rem; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Dealer visibility helper */
+    body:not(.show-dealer-pricing) .dealer-only { display: none !important; }
+
+    /* Print Styling */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .top-bar, .bottom-bar, .drawer-toggle, .drawer-body, .action-stack, .view:not(#view-quote) { display: none !important; }
+      #view-quote { display: block !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; margin: 0; }
+      body:not(.show-dealer-pricing) .dealer-margins-box,
+      body:not(.show-dealer-pricing) .dealer-col,
+      body:not(.show-dealer-pricing) th.dealer-col { display: none !important; }
+    }
+  </style>
+</head>
+<body class="show-dealer-pricing">
+
+<!-- Sticky Top Bar -->
+<header class="top-bar">
+  <div class="top-left">
+    <button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
+    <div>
+      <div class="brand-title" id="headerTitle">3Shape TRIOS</div>
+      <div class="brand-sub" id="headerSub">Q4 2026 Field Quote Builder</div>
+    </div>
+  </div>
+  <div class="dealer-pill">
+    <span>Dealer</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="dealerToggle" checked onchange="toggleDealerMode()">
+      <span class="slider"></span>
+    </label>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- VIEW 1: HOME HUB -->
+  <section id="view-home" class="view active">
+    <div class="hero-card">
+      <div>
+        <h2>Select Quote Type</h2>
+        <p>Fast mobile pricing, rebates, margins &amp; SKUs</p>
+      </div>
+      <span class="hero-badge">Q4 2026</span>
+    </div>
+
+    <div class="hub-grid">
+      <button class="hub-tile" onclick="openMode('PROMO')">
+        <div class="hub-icon">🏷️</div>
+        <h3>Promotions</h3>
+        <p>Q4 Standard, Additional, Chairside, Denturist, ioConnect &amp; Trade-In/Up</p>
+      </button>
+
+      <button class="hub-tile" onclick="openMode('EDUGOV')">
+        <div class="hub-icon">🏛️</div>
+        <h3>EDU / GOV</h3>
+        <p>Government/CHC, Dental Schools (EDU) &amp; Graduate Program</p>
+      </button>
+
+      <button class="hub-tile" onclick="openMode('DSOGPO')">
+        <div class="hub-icon">🏢</div>
+        <h3>DSO / GPO</h3>
+        <p>DSO Tiers 1–4 multi-unit rollouts &amp; Q4 Buying Group / Partner GPO</p>
+      </button>
+
+      <button class="hub-tile" onclick="openAccessoriesStandalone()">
+        <div class="hub-icon">🧰</div>
+        <h3>Accessories</h3>
+        <p>Standalone catalog for TRIOS 5/6, 4, 3, PCs, Carts &amp; Studio Apps</p>
+      </button>
+    </div>
+
+    <div class="quick-cart-banner" id="homeResumeBanner">
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; color:var(--primary); text-transform:uppercase;">Active Accessories in Cart</div>
+        <div style="font-size:0.86rem; font-weight:700;" id="homeResumeText">0 items selected</div>
+      </div>
+      <button class="bb-btn" style="padding:8px 14px; font-size:0.82rem;" onclick="openQuotePreview()">View Quote →</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: SCANNER CONFIGURATOR (PROMO / EDUGOV / DSOGPO) -->
+  <section id="view-config" class="view">
+
+    <!-- Sub-mode selector (EDU/GOV/GRAD or DSO/GPO) -->
+    <div id="subModeWrap" style="display:none;">
+      <div class="seg-control" id="subModeControl"></div>
+    </div>
+
+    <!-- DSO / GPO Tier selector -->
+    <div class="card" id="tierCard" style="display:none;">
+      <div class="card-title"><span id="tierCardTitle">Select Tier</span></div>
+      <div class="pill-row" id="tierPills"></div>
+    </div>
+
+    <!-- Scanner Model -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. Scanner Model</span>
+        <span id="unitQtyWrap" style="display:none; align-items:center; gap:8px;">
+          <span style="font-size:0.72rem; color:var(--text-muted);">QTY:</span>
+          <span class="stepper">
+            <button onclick="changeScannerQty(-1)">−</button>
+            <span id="scannerQtyVal">1</span>
+            <button onclick="changeScannerQty(1)">+</button>
+          </span>
+        </span>
+      </div>
+      <div class="pill-row" id="scannerPills"></div>
+    </div>
+
+    <!-- Promotion & Combinables (PROMO mode) -->
+    <div class="card" id="promoCard">
+      <div class="card-title">2. Promotion &amp; Trade-In</div>
+      <div class="form-group">
+        <label>Primary Promotion</label>
+        <select id="promoSelect" onchange="handlePromoChange()"></select>
+      </div>
+      <div class="form-group" id="comboGroup">
+        <label>Combinable Program</label>
+        <select id="comboSelect" onchange="renderAll()"></select>
+      </div>
+    </div>
+
+    <!-- DSO Trade-In toggle (DSO mode only) -->
+    <div class="card" id="dsoTradeCard" style="display:none;">
+      <div class="card-title">2. DSO Trade-In / Trade-Up</div>
+      <div class="form-group">
+        <label>Trade-In Program ($2,000 per scanner)</label>
+        <select id="dsoTradeSelect" onchange="renderAll()">
+          <option value="NONE">None</option>
+          <option value="DSO_TRADE">Include DSO Trade-In / Trade-Up (-$2,000 / unit)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Certified PC / Cart -->
+    <div class="card">
+      <div class="card-title">3. Certified PC / Cart</div>
+      <div class="form-group">
+        <select id="pcSelect" onchange="renderAll()"></select>
+      </div>
+    </div>
+
+    <!-- Ready Tips & Custom Credit -->
+    <div class="card">
+      <div class="card-title">4. Ready Tips &amp; Dealer Credit</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label id="readyTipsLabel">Ready Tips ($50 | $34)</label>
+          <input type="number" id="readyTipsQty" min="0" value="0" oninput="renderAll()">
+        </div>
+        <div class="form-group">
+          <label>Custom Credit ($)</label>
+          <input type="number" id="customDiscount" value="0" oninput="renderAll()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Attach Accessories / Apps -->
+    <div class="card">
+      <div class="card-title">5. Extra Accessories &amp; Studio Apps</div>
+      <button class="addon-btn" onclick="openAccessoriesAddOn()">
+        <span>+ Browse Accessories &amp; Apps Catalog</span>
+        <span id="attachedCountBadge">0 attached</span>
+      </button>
+      <div class="addon-chip-list" id="attachedChips"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: ACCESSORIES & APPS CATALOG -->
+  <section id="view-accessories" class="view">
+    <div class="addon-mode-banner" id="addonModeBanner">
+      <span id="addonModeText">Adding accessories to your active quote</span>
+      <button onclick="returnFromAddOn()">Done</button>
+    </div>
+
+    <div class="card" style="padding:12px;">
+      <input type="search" id="accSearch" placeholder="Search by item name or SKU (e.g. tips, battery, 80241166)..." oninput="renderAccessories()">
+    </div>
+
+    <div class="filter-scroll" id="accFilters">
+      <button class="filter-pill active" onclick="setAccFilter('ALL', this)">All Items</button>
+      <button class="filter-pill" onclick="setAccFilter('T56', this)">TRIOS 5/6</button>
+      <button class="filter-pill" onclick="setAccFilter('T4', this)">TRIOS 4</button>
+      <button class="filter-pill" onclick="setAccFilter('T3', this)">TRIOS 3 / Core</button>
+      <button class="filter-pill" onclick="setAccFilter('PC', this)">PCs &amp; Carts</button>
+      <button class="filter-pill" onclick="setAccFilter('APPS', this)">Clinic &amp; Studio Apps</button>
+      <button class="filter-pill" onclick="setAccFilter('SELECTED', this)">Selected Only</button>
+    </div>
+
+    <div class="acc-list" id="accList"></div>
+  </section>
+
+  <!-- VIEW 4: QUOTE PREVIEW & EXPORT -->
+  <section id="view-quote" class="view">
+    <button class="drawer-toggle" onclick="toggleClinicDrawer()">
+      <span>📝 Clinic &amp; Sales Rep Details (Optional)</span>
+      <span id="drawerArrow">▼</span>
+    </button>
+
+    <div class="drawer-body" id="clinicDrawer">
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="form-group">
+          <label>Doctor / Contact</label>
+          <input type="text" id="drName" placeholder="Dr. Jane Smith" oninput="renderQuote()">
+        </div>
+        <div class="form-group">
+          <label>Practice / Org</label>
+          <input type="text" id="practiceName" placeholder="Elite Dental Care" oninput="renderQuote()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Quote Date</label>
+          <input type="date" id="quoteDate" onchange="renderQuote()">
+        </div>
+        <div class="form-group">
+          <label>Sales Rep</label>
+          <input type="text" id="repName" placeholder="Rep Name" oninput="renderQuote()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="printableQuote">
+      <div class="quote-header">
+        <div>
+          <h2 id="outQuoteTitle">TRIOS Quote &amp; Proposal</h2>
+          <div class="quote-client" id="outClientBlock"></div>
+        </div>
+        <div>
+          <span class="badge-promo" id="outPromoBadge">-</span>
+        </div>
+      </div>
+
+      <!-- Dealer Confidential Box -->
+      <div class="dealer-margins-box dealer-only" id="dealerBox">
+        <h4>
+          <span>🔒 CONFIDENTIAL DEALER BREAKDOWN</span>
+          <span id="outMarginPct" style="color:var(--primary-dark);">Margin: 0%</span>
+        </h4>
+        <div class="dealer-data-grid">
+          <div>
+            <span>Total Reseller PO Cost:</span>
+            <strong id="outTotalCost" style="color:var(--dealer-blue);">$0</strong>
+          </div>
+          <div>
+            <span>Dealer Gross Profit:</span>
+            <strong id="outGrossProfit" style="color:var(--green);">$0</strong>
+          </div>
+          <div>
+            <span>PO Item Numbers:</span>
+            <strong id="outItemCodes" style="font-size:0.74rem;">-</strong>
+          </div>
+          <div>
+            <span>PO / Program Code:</span>
+            <strong id="outPoCode" style="color:#c53030;">-</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Itemized Table -->
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Item Description</th>
+            <th class="num dealer-col dealer-only">Cost</th>
+            <th class="num">MSRP</th>
+            <th class="num">Price</th>
+          </tr>
+        </thead>
+        <tbody id="quoteTableBody"></tbody>
+      </table>
+
+      <!-- Totals -->
+      <div class="totals-area">
+        <div class="total-row">
+          <span>Total List MSRP:</span>
+          <span id="outListTotal">$0</span>
+        </div>
+        <div class="total-row savings" id="rowUpfrontSavings">
+          <span>Upfront Savings:</span>
+          <span id="outUpfrontSavings">-$0</span>
+        </div>
+        <div class="total-row grand">
+          <span>Invoice Purchase Price:</span>
+          <span id="outInvoiceTotal">$0</span>
+        </div>
+        <div class="total-row rebate-row" id="rowRebate">
+          <span id="outRebateLabel">3Shape Mail-In Rebate:</span>
+          <span id="outRebateVal">-$0</span>
+        </div>
+        <div class="total-row net-row" id="rowNetPrice">
+          <span>Net Investment (After Rebate):</span>
+          <span id="outNetTotal">$0</span>
+        </div>
+      </div>
+
+      <!-- Dynamic Notes & Links Container -->
+      <div id="dynamicNotes"></div>
+
+      <!-- Export Actions -->
+      <div class="action-stack">
+        <button class="btn btn-outline" onclick="copySummary()">📋 Copy Summary</button>
+        <button class="btn btn-primary" onclick="printQuote()">🖨️ Print / PDF</button>
+        <button class="btn btn-ghost" onclick="resetAll()">↺ Reset / Start New Quote</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Sticky Bottom Bar -->
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-bar-inner">
+    <div>
+      <div class="bb-label" id="bbLabel">Estimated Net Investment</div>
+      <div class="bb-price" id="bbPrice">$0</div>
+    </div>
+    <button class="bb-btn" id="bbActionBtn" onclick="openQuotePreview()">View Quote →</button>
+  </div>
+</div>
+
+<script>
+  // --- DATA TABLES ---
+  const chairsideSoftware = [
+    { name: "Dental System C&B", item: "80240105", msrp: 3200, price: 1600, cost: 1100, desc: "Chairside Bundle" },
+    { name: "Model Builder", item: "80249000", msrp: 1750, price: 0, cost: 0, desc: "Chairside Bundle" },
+    { name: "Dental System C&B Training", item: "99005511", msrp: 715, price: 715, cost: 550, desc: "Virtual 1:1 Training, 6 hrs" }
+  ];
+
+  const denturistSoftware = [
+    { name: "Dental System Removables", item: "80243200", msrp: 5200, price: 2600, cost: 1800, desc: "Denturist Bundle" },
+    { name: "Model Builder", item: "80249000", msrp: 1750, price: 0, cost: 0, desc: "Denturist Bundle" },
+    { name: "Dental System Removables Training", item: "99005511", msrp: 715, price: 715, cost: 550, desc: "Virtual 1:1 Training, 6 hrs" }
+  ];
+
+  const govWarranty = [
+    { name: "TRIOS Corporate Care (4-Yr Extension)", item: "82242086_Add4", msrp: 6000, price: 6000, cost: 5000, desc: "Covers full 5 years (1st yr free)" }
+  ];
+
+  const eduWarranty = [
+    { name: "TRIOS Educational 2-Year Extended Warranty", item: "99000101", msrp: 1800, price: 1800, cost: 1200, desc: "Extended Warranty for EDU" }
+  ];
+
+  const PC_DB = {
+    DELL_PRO: { name: "Dell Pro Max Plus (3-Yr Support)", item: "20000255", msrp: 4850, cost: 4500 },
+    DESKTOP_ULTRA: { name: "Desktop Ultra PC (ThinkStation P360)", item: "20000128", msrp: 3190, cost: 2670 },
+    HP_ZBOOK: { name: "HP ZBook X G1i w/ 3-Yr Support", item: "20000256", msrp: 2750, cost: 2520, onlyFor: ["T3", "TCORE"] },
+    MOVE_PLUS: { name: "TRIOS MOVE+ Standalone Cart", item: "22002375", msrp: 7200, cost: 6100, dsoMsrp: 6500, dsoCost: 5330, onlyFor: ["T5", "T3"] },
+    MOVE_PRO: { name: "TRIOS MOVE Pro Standalone Cart", item: "22003210", msrp: 8000, cost: 6800, dsoMsrp: 7200, dsoCost: 6050, onlyFor: ["T6", "T5"] },
+    NONE: { name: "No PC / Existing Approved Hardware", item: "-", msrp: 0, cost: 0 }
+  };
+
+  const PROMO_SCANNERS = {
+    T6: {
+      name: "TRIOS 6 Intraoral Scanner", short: "TRIOS 6", item: "22003200", listMSRP: 28800,
+      promos: {
+        STANDARD: { name: "Standard Q4 Promotion", code: "40122", price: 27900, cost: 18500, rebate: 1500, combos: ["NONE", "TRADE"] },
+        ADDITIONAL: { name: "Additional Scanner Promo", code: "40123", price: 24800, cost: 17800, rebate: 0, combos: ["NONE"] },
+        CHAIRSIDE: { name: "Chairside Bundle", code: "40122/40158", price: 27400, cost: 18000, rebate: 1500, combos: ["NONE", "TRADE"], software: chairsideSoftware },
+        CHAIRSIDE_ADDL: { name: "Chairside Bundle (Add'l Scanner)", code: "40123/40158", price: 24300, cost: 17300, rebate: 0, combos: ["NONE"], software: chairsideSoftware },
+        DENTURIST: { name: "Denturist Bundle", code: "40122/40157", price: 27400, cost: 18000, rebate: 1500, combos: ["NONE", "TRADE"], software: denturistSoftware },
+        DENTURIST_ADDL: { name: "Denturist Bundle (Add'l Scanner)", code: "40123/40157", price: 24300, cost: 17300, rebate: 0, combos: ["NONE"], software: denturistSoftware },
+        IOC_AOT: { name: "ioConnect AOT Bundle", code: "40153", price: 26900, cost: 17500, rebate: 1500, combos: ["NONE"], kit: { name: "TruAbutment ioConnect AOT Kit", price: 3000, cost: 0 } },
+        IOC_STR: { name: "ioConnect Straumann Bundle", code: "40153", price: 26900, cost: 17500, rebate: 1500, combos: ["NONE"], kit: { name: "TruAbutment ioConnect Straumann Kit", price: 4000, cost: 0 } },
+        IOC_ADDL_AOT: { name: "ioConnect Add'l Scanner AOT", code: "40155", price: 23800, cost: 16800, rebate: 0, combos: ["NONE"], kit: { name: "TruAbutment ioConnect AOT Kit", price: 3000, cost: 0 } },
+        IOC_ADDL_STR: { name: "ioConnect Add'l Scanner Straumann", code: "40155", price: 23800, cost: 16800, rebate: 0, combos: ["NONE"], kit: { name: "TruAbutment ioConnect Straumann Kit", price: 4000, cost: 0 } }
+      }
+    },
+    T5: {
+      name: "TRIOS 5 Intraoral Scanner", short: "TRIOS 5", item: "22004025", listMSRP: 26700,
+      promos: {
+        STANDARD: { name: "Standard Q4 Promotion", code: "40119", price: 20200, cost: 13700, rebate: 1000, combos: ["NONE", "TRADE"] },
+        CHAIRSIDE: { name: "Chairside Bundle", code: "40119/40158", price: 19700, cost: 13200, rebate: 1000, combos: ["NONE", "TRADE"], software: chairsideSoftware },
+        DENTURIST: { name: "Denturist Bundle", code: "40119/40157", price: 19700, cost: 13200, rebate: 1000, combos: ["NONE", "TRADE"], software: denturistSoftware },
+        IOC_AOT: { name: "ioConnect AOT Bundle", code: "40154", price: 19200, cost: 12700, rebate: 1000, combos: ["NONE"], kit: { name: "TruAbutment ioConnect AOT Kit", price: 3000, cost: 0 } },
+        IOC_STR: { name: "ioConnect Straumann Bundle", code: "40154", price: 19200, cost: 12700, rebate: 1000, combos: ["NONE"], kit: { name: "TruAbutment ioConnect Straumann Kit", price: 4000, cost: 0 } }
+      }
+    },
+    T3: {
+      name: "TRIOS 3 Intraoral Scanner", short: "TRIOS 3", item: "22004000", listMSRP: 18000,
+      promos: {
+        VALUE: { name: "TRIOS 3 Refresh ($10,550)", code: "40120", price: 10550, cost: 6400, rebate: 0, combos: ["NONE"] }
+      }
+    }
+  };
+
+  const EDUGOV_DB = {
+    GOV: {
+      label: "Government / CHC",
+      code: "GOV-CHC",
+      scanners: {
+        T6: { name: "TRIOS 6 (Gov / CHC)", short: "TRIOS 6", item: "22003200", listMSRP: 28800, price: 26400, cost: 18500, software: govWarranty },
+        T5: { name: "TRIOS 5 (Gov / CHC)", short: "TRIOS 5", item: "22004025", listMSRP: 26700, price: 19200, cost: 13700, software: govWarranty },
+        T3: { name: "TRIOS 3 Value (Gov / CHC)", short: "TRIOS 3", item: "22004000", listMSRP: 18000, price: 10550, cost: 6400, software: govWarranty }
+      }
+    },
+    EDU: {
+      label: "Education (EDU)",
+      code: "EDU",
+      scanners: {
+        T6: { name: "TRIOS 6 EDU", short: "TRIOS 6", item: "22003203", listMSRP: 28800, price: 22300, cost: 15600, software: eduWarranty },
+        T5: { name: "TRIOS 5 EDU", short: "TRIOS 5", item: "22004028", listMSRP: 26700, price: 19600, cost: 14500, software: eduWarranty },
+        T3: { name: "TRIOS 3 Refresh EDU", short: "TRIOS 3", item: "22004004", listMSRP: 18000, price: 13900, cost: 9200, software: eduWarranty },
+        TCORE: { name: "TRIOS Core EDU", short: "TRIOS Core", item: "22004014", listMSRP: 12800, price: 9900, cost: 7000, software: eduWarranty }
+      }
+    },
+    GRAD: {
+      label: "Graduate Program",
+      code: "40075",
+      scanners: {
+        T6: { name: "TRIOS 6 (Graduate Promo)", short: "TRIOS 6", item: "22003200", listMSRP: 28800, price: 22300, cost: 15600 },
+        T5: { name: "TRIOS 5 (Graduate Promo)", short: "TRIOS 5", item: "22004025", listMSRP: 26700, price: 19600, cost: 14500 },
+        T3: { name: "TRIOS 3 (Graduate Promo)", short: "TRIOS 3", item: "22004000", listMSRP: 18000, price: 13900, cost: 9200 },
+        TCORE: { name: "TRIOS Core (Graduate Promo)", short: "TRIOS Core", item: "22004010", listMSRP: 12800, price: 9900, cost: 7000 }
+      }
+    }
+  };
+
+  const DSO_TIERS = {
+    T1: { label: "Tier 1", sub: "3–10 Clinics", careMsrp: 1850, careCost: 1390, designDisc: "15%", T6: { price: 23600, cost: 17700 }, T3: { price: 10550, cost: 6800 } },
+    T2: { label: "Tier 2", sub: "11–50 Clinics", careMsrp: 1750, careCost: 1315, designDisc: "20%", T6: { price: 22200, cost: 16650 }, T3: { price: 10550, cost: 6800 } },
+    T3: { label: "Tier 3", sub: "51–100 Clinics", careMsrp: 1600, careCost: 1200, designDisc: "25%", T6: { price: 20150, cost: 15115 }, T3: { price: 10550, cost: 6800 } },
+    T4: { label: "Tier 4*", sub: "100+ Clinics", careMsrp: 1500, careCost: 1125, designDisc: "35%", T6: { price: 18700, cost: 14025 }, T3: { price: 10550, cost: 6800 } }
+  };
+
+  const GPO_TIERS = {
+    BUYING: { label: "Buying Groups", sub: "Q4 GPO Rate", careMsrp: 2499, careCost: 1960, T6: { price: 25350, cost: 19015 }, T3: { price: 10550, cost: 6860 } },
+    PARTNER: { label: "Partner GPOs", sub: "Q4 Strategic", careMsrp: 1875, careCost: 1470, T6: { price: 21600, cost: 16200 }, T3: { price: 10550, cost: 6860 } }
+  };
+
+  // Full 26.1 Accessories & Apps Catalog + Updated PCs
+  const ACCESSORIES_CATALOG = [
+    // TRIOS 5 & 6
+    { id: "22002380", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Sleeve", cost: 55, msrp: 70 },
+    { id: "22002381", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Tips (3-Pack)", cost: 470, msrp: 495 },
+    { id: "22002382", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Protection Tip", cost: 70, msrp: 90 },
+    { id: "22002383", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Pod", cost: 135, msrp: 180 },
+    { id: "10036057", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS Ready Tips (Box of 25)", cost: 52, msrp: 75, note: "List price (Q4 Promo $50/$34 w/ scanner)" },
+    { id: "22002384", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Battery Charger", cost: 300, msrp: 450 },
+    { id: "22002385", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Battery (3-Pack)", cost: 300, msrp: 450 },
+    { id: "80600142", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS Wireless Adapter", cost: 80, msrp: 105 },
+    { id: "82610115", cat: "T56", catLabel: "TRIOS 5/6", name: "MOVE Pro T5/T6 Scanner Holder", cost: 70, msrp: 85 },
+    { id: "82610114", cat: "T56", catLabel: "TRIOS 5/6", name: "MOVE Pro Storage Tray", cost: 70, msrp: 85 },
+    { id: "82620172", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS MOVE / MOVE+ Stylus Pen", cost: 40, msrp: 55 },
+    // TRIOS 4
+    { id: "82610100", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4 Tips (Box of 3)", cost: 460, msrp: 670 },
+    { id: "82610101", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4 Protection Tip (Box of 1)", cost: 70, msrp: 90 },
+    { id: "82610102", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4 Cord", cost: 275, msrp: 360 },
+    { id: "82610103", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4 Calibration Kit", cost: 550, msrp: 725 },
+    { id: "22003149", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4 Wired Kit (Pod + Cord)", cost: 1850, msrp: 2645 },
+    { id: "22002321", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4 Wireless Battery (Box of 3)", cost: 330, msrp: 500 },
+    { id: "22002284", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4W / 3W Pen Charger", cost: 330, msrp: 500 },
+    { id: "22003148", cat: "T4", catLabel: "TRIOS 4", name: "TRIOS 4 Wireless Pod", cost: 150, msrp: 200 },
+    // TRIOS 3 & Core
+    { id: "22002388", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Tips (Box of 3)", cost: 375, msrp: 565 },
+    { id: "82610032", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Protection Tip (Box of 1)", cost: 70, msrp: 95 },
+    { id: "82610022", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Calibration Tip (Box of 1)", cost: 335, msrp: 480 },
+    { id: "82610052", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Calibration Kit", cost: 545, msrp: 720 },
+    { id: "22001146", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Pod (2024 & Core)", cost: 1240, msrp: 1815 },
+    { id: "10035808", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 USB-C Cable 1m (2024 & Core)", cost: 55, msrp: 65 },
+    { id: "82610082", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Extension Cable 2.5m (Legacy)", cost: 280, msrp: 375 },
+    { id: "82610081", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Extension Cable 5m (Legacy)", cost: 300, msrp: 400 },
+    { id: "82610080", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Extension Cable 8m (Legacy)", cost: 325, msrp: 430 },
+    { id: "22002100", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Pod w/ Pen (Legacy)", cost: 2380, msrp: 3685 },
+    { id: "82620071", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Wireless Battery (Box of 3)", cost: 325, msrp: 500 },
+    { id: "23002280", cat: "T3", catLabel: "TRIOS 3 / Core", name: "TRIOS 3 Wireless Pod for Pen", cost: 150, msrp: 200 },
+    // PCs & Carts
+    { id: "20000255", cat: "PC", catLabel: "PCs & Carts", name: "Dell Pro Max Plus (3-Yr Support)", cost: 4500, msrp: 4850 },
+    { id: "20000128", cat: "PC", catLabel: "PCs & Carts", name: "Desktop Ultra PC (ThinkStation P360)", cost: 2670, msrp: 3190 },
+    { id: "20000256", cat: "PC", catLabel: "PCs & Carts", name: "HP ZBook X G1i w/ 3-Yr Support (T3/Core)", cost: 2520, msrp: 2750 },
+    { id: "22003210", cat: "PC", catLabel: "PCs & Carts", name: "TRIOS MOVE Pro (Standalone Cart)", cost: 6800, msrp: 8000 },
+    { id: "22002375", cat: "PC", catLabel: "PCs & Carts", name: "TRIOS MOVE+ (Standalone Cart)", cost: 6100, msrp: 7200 },
+    // Clinic & Studio Apps (Pages 10 & 12)
+    { id: "85240040", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner (1 Seat)", cost: 795, msrp: 1230, note: "Yr 2+ sub: $185/yr" },
+    { id: "80245500", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Orthodontic Planner (2 Seats)", cost: 795, msrp: 1230, note: "Yr 2+ sub: $485/yr" },
+    { id: "80241166", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Design Studio (1 Seat)", cost: 745, msrp: 1500, note: "Yr 2+ sub: $1,500/yr" },
+    { id: "85240081", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Studio (1 Seat)", cost: 1005, msrp: 2000, note: "Yr 2+ sub: $2,000/yr" },
+    { id: "80245531", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Clear Aligner Studio (2 Seats + 1250 exports)", cost: 2110, msrp: 3030, note: "Yr 2+ sub: $720/yr" },
+    { id: "80241398", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Splint Studio (1 Seat)", cost: 385, msrp: 770, note: "Yr 2+ sub: $770/yr" },
+    { id: "85240041", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner Additional Seat", cost: 615, msrp: 960, note: "Yr 2+ sub: $135/yr" },
+    { id: "80248041", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Upgrade: Implant Planner → Implant Studio", cost: 205, msrp: 260 },
+    { id: "80248610", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Upgrade: Ortho Planner → Clear Aligner Studio", cost: 1315, msrp: 1800 },
+    { id: "80241434", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Inbox (1,200 Cases/yr - Standalone)", cost: 210, msrp: 280 },
+    { id: "80241435", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Inbox (6,000 Cases/yr - Standalone)", cost: 630, msrp: 840 },
+    { id: "80241436", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "TRIOS Inbox (Unlimited - Standalone)", cost: 840, msrp: 1120 },
+    { id: "85240030", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner Standalone (New Dongle)", cost: 2420, msrp: 3600 },
+    { id: "85240032", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Implant Planner Standalone Add'l Seat", cost: 1930, msrp: 2880 },
+    { id: "80245512", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Orthodontic Planner Standalone (New Dongle)", cost: 2350, msrp: 3600 },
+    { id: "80245541", cat: "APPS", catLabel: "Clinic & Studio Apps", name: "Clear Aligner Studio Standalone (New Dongle)", cost: 6380, msrp: 9040 }
+  ];
+
+  // --- APP STATE ---
+  let state = {
+    view: "home",
+    prevView: "home",
+    mode: "PROMO",        // PROMO | EDUGOV | DSOGPO | ACCESSORIES
+    subMode: "GOV",       // GOV | EDU | GRAD  OR  DSO | GPO
+    tier: "T1",           // T1..T4 or BUYING | PARTNER
+    scanner: "T6",
+    scannerQty: 1,
+    accFilter: "ALL",
+    accAddOnMode: false,
+    cart: {}              // { itemId: qty }
+  };
+
+  document.getElementById("quoteDate").valueAsDate = new Date();
+
+  function formatMoney(n) {
+    return "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+  }
+
+  function toggleDealerMode() {
+    const on = document.getElementById("dealerToggle").checked;
+    document.body.classList.toggle("show-dealer-pricing", on);
+    if (state.view === "accessories") renderAccessories();
+    if (state.view === "quote") renderQuote();
+  }
+
+  function setView(viewName) {
+    state.prevView = state.view;
+    state.view = viewName;
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view-" + viewName).classList.add("active");
+
+    const backBtn = document.getElementById("backBtn");
+    const bottomBar = document.getElementById("bottomBar");
+    const title = document.getElementById("headerTitle");
+    const sub = document.getElementById("headerSub");
+
+    if (viewName === "home") {
+      backBtn.style.display = "none";
+      bottomBar.classList.remove("visible");
+      title.textContent = "3Shape TRIOS";
+      sub.textContent = "Q4 2026 Field Quote Builder";
+      updateHomeResume();
+    } else if (viewName === "config") {
+      backBtn.style.display = "inline-flex";
+      backBtn.textContent = "← Home";
+      bottomBar.classList.add("visible");
+      const titles = { PROMO: "Q4 Promotions", EDUGOV: "EDU / GOV / Grad", DSOGPO: "DSO & GPO Pricing" };
+      title.textContent = titles[state.mode];
+      sub.textContent = "Configure Scanner & Hardware";
+    } else if (viewName === "accessories") {
+      backBtn.style.display = "inline-flex";
+      backBtn.textContent = state.accAddOnMode ? "← Quote" : "← Home";
+      bottomBar.classList.add("visible");
+      title.textContent = "Accessories & Apps";
+      sub.textContent = state.accAddOnMode ? "Adding to Active Quote" : "Standalone Catalog";
+    } else if (viewName === "quote") {
+      backBtn.style.display = "inline-flex";
+      backBtn.textContent = "← Edit";
+      bottomBar.classList.remove("visible");
+      title.textContent = "Quote Preview";
+      sub.textContent = "Ready to Copy or Print PDF";
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function goBack() {
+    if (state.view === "quote") {
+      setView(state.mode === "ACCESSORIES" ? "accessories" : "config");
+    } else if (state.view === "accessories" && state.accAddOnMode) {
+      state.accAddOnMode = false;
+      setView("config");
+      renderAll();
+    } else {
+      setView("home");
+    }
+  }
+
+  function updateHomeResume() {
+    const count = Object.values(state.cart).reduce((a, b) => a + b, 0);
+    const banner = document.getElementById("homeResumeBanner");
+    if (count > 0 && state.mode === "ACCESSORIES") {
+      banner.style.display = "flex";
+      document.getElementById("homeResumeText").textContent = `${count} accessory item${count > 1 ? "s" : ""} selected`;
+    } else {
+      banner.style.display = "none";
+    }
+  }
+
+  // --- MODE INITIALIZERS ---
+  function openMode(mode) {
+    state.mode = mode;
+    state.accAddOnMode = false;
+    state.scannerQty = 1;
+    document.getElementById("scannerQtyVal").textContent = "1";
+
+    if (mode === "EDUGOV") state.subMode = "GOV";
+    if (mode === "DSOGPO") { state.subMode = "DSO"; state.tier = "T1"; }
+
+    setupSubModes();
+    setView("config");
+  }
+
+  function openAccessoriesStandalone() {
+    state.mode = "ACCESSORIES";
+    state.accAddOnMode = false;
+    document.getElementById("addonModeBanner").style.display = "none";
+    setView("accessories");
+    renderAccessories();
+    updateBottomBar();
+  }
+
+  function openAccessoriesAddOn() {
+    state.accAddOnMode = true;
+    const modeNames = { PROMO: "Q4 Promo", EDUGOV: state.subMode, DSOGPO: state.subMode };
+    document.getElementById("addonModeText").textContent = `Attaching items to ${modeNames[state.mode]} quote`;
+    document.getElementById("addonModeBanner").style.display = "flex";
+    setView("accessories");
+    renderAccessories();
+    updateBottomBar();
+  }
+
+  function returnFromAddOn() {
+    state.accAddOnMode = false;
+    setView("config");
+    renderAll();
+  }
+
+  function setupSubModes() {
+    const wrap = document.getElementById("subModeWrap");
+    const ctrl = document.getElementById("subModeControl");
+    ctrl.innerHTML = "";
+
+    if (state.mode === "EDUGOV") {
+      wrap.style.display = "block";
+      [
+        { key: "GOV", label: "Gov / CHC" },
+        { key: "EDU", label: "EDU" },
+        { key: "GRAD", label: "Graduate" }
+      ].forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "seg-btn" + (state.subMode === item.key ? " active" : "");
+        btn.textContent = item.label;
+        btn.onclick = () => { state.subMode = item.key; setupSubModes(); };
+        ctrl.appendChild(btn);
+      });
+    } else if (state.mode === "DSOGPO") {
+      wrap.style.display = "block";
+      [
+        { key: "DSO", label: "DSO Tiers (1–4)" },
+        { key: "GPO", label: "GPO Pricing (Q4)" }
+      ].forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "seg-btn" + (state.subMode === item.key ? " active" : "");
+        btn.textContent = item.label;
+        btn.onclick = () => {
+          state.subMode = item.key;
+          state.tier = item.key === "DSO" ? "T1" : "BUYING";
+          setupSubModes();
+        };
+        ctrl.appendChild(btn);
+      });
+    } else {
+      wrap.style.display = "none";
+    }
+
+    setupTiersAndScanners();
+  }
+
+  function setupTiersAndScanners() {
+    const tierCard = document.getElementById("tierCard");
+    const tierPills = document.getElementById("tierPills");
+    const qtyWrap = document.getElementById("unitQtyWrap");
+    const promoCard = document.getElementById("promoCard");
+    const dsoTradeCard = document.getElementById("dsoTradeCard");
+
+    tierPills.innerHTML = "";
+    promoCard.style.display = state.mode === "PROMO" ? "block" : "none";
+    dsoTradeCard.style.display = (state.mode === "DSOGPO" && state.subMode === "DSO") ? "block" : "none";
+    qtyWrap.style.display = state.mode === "DSOGPO" ? "inline-flex" : "none";
+
+    if (state.mode === "DSOGPO") {
+      tierCard.style.display = "block";
+      const source = state.subMode === "DSO" ? DSO_TIERS : GPO_TIERS;
+      document.getElementById("tierCardTitle").textContent = state.subMode === "DSO" ? "DSO Clinic Tier" : "GPO Classification";
+      Object.entries
