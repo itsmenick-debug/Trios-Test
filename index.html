@@ -86,6 +86,23 @@
     }
     .hub-tile h3 { font-size: 1rem; font-weight: 800; color: var(--secondary); }
     .hub-tile p { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+    .hub-tile.centered-tile {
+      grid-column: 1 / -1;
+      width: calc(50% - 6px);
+      min-width: 175px;
+      margin: 0 auto;
+    }
+
+    .cnc-alert {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+      font-size: 0.78rem; line-height: 1.35; display: none;
+    }
+    .cnc-alert.strong {
+      background: #fff5f5; border: 1.5px solid #e53e3e; color: #9b2c2c; font-weight: 700;
+    }
+    .cnc-alert.subtle {
+      background: #f7fafc; border: 1px solid #cbd5e0; color: #4a5568; font-weight: 600;
+    }
 
     .quick-cart-banner {
       margin-top: 14px; background: #fff; border: 1.5px solid var(--primary); border-radius: var(--radius);
@@ -318,6 +335,12 @@
         <p>Q4 Standard, Additional, Chairside, Denturist, ioConnect &amp; Trade-In/Up</p>
       </button>
 
+      <button class="hub-tile" onclick="openAccessoriesStandalone()">
+        <div class="hub-icon">🧰</div>
+        <h3>Accessories</h3>
+        <p>Standalone catalog for TRIOS 5/6, 4, 3, PCs, Carts &amp; Studio Apps</p>
+      </button>
+
       <button class="hub-tile" onclick="openMode('EDUGOV')">
         <div class="hub-icon">🏛️</div>
         <h3>EDU / GOV</h3>
@@ -330,10 +353,10 @@
         <p>DSO Tiers 1–4 multi-unit rollouts &amp; Q4 Buying Group / Partner GPO</p>
       </button>
 
-      <button class="hub-tile" onclick="openAccessoriesStandalone()">
-        <div class="hub-icon">🧰</div>
-        <h3>Accessories</h3>
-        <p>Standalone catalog for TRIOS 5/6, 4, 3, PCs, Carts &amp; Studio Apps</p>
+      <button class="hub-tile centered-tile" onclick="openMode('LABCAPEX')">
+        <div class="hub-icon">🧪</div>
+        <h3>Lab CapEx</h3>
+        <p>Enterprise Lab Purchase Program (TRIOS 6, 5* &amp; 3)</p>
       </button>
     </div>
 
@@ -374,6 +397,7 @@
         </span>
       </div>
       <div class="pill-row" id="scannerPills"></div>
+      <div class="cnc-alert" id="labCapexNotice"></div>
     </div>
 
     <!-- Promotion & Combinables (PROMO mode) -->
@@ -724,6 +748,37 @@
     PARTNER: { label: "Partner GPOs", sub: "Q4 Strategic", careMsrp: 1875, careCost: 1470, T6: { price: 21600, cost: 16200 }, T3: { price: 10550, cost: 6860 } }
   };
 
+  const LAB_CAPEX_DB = {
+    T6: {
+      name: "TRIOS 6 Scanner Wand (Lab CapEx)",
+      short: "TRIOS 6",
+      item: "22003200",
+      listMSRP: 28800,
+      price: 17380,
+      cost: 12960,
+      includes: "TRIOS 6 scanner & pod, 1 box TRIOS Ready Tips, 1 Autoclavable Tip, 1 Protection Tip, 3 Batteries & charger, 1 box TRIOS Sleeves, 1 Wireless Receiver (TP-Link), Free Software Updates & Cloud Storage."
+    },
+    T5: {
+      name: "TRIOS 5 Scanner Wand (Lab CapEx - CNC Exclusive*)",
+      short: "TRIOS 5*",
+      item: "22004025",
+      listMSRP: 26700,
+      price: 16160,
+      cost: 12120,
+      cncOnly: true,
+      includes: "TRIOS 5 scanner & pod, 1 box TRIOS Ready Tips, 1 Autoclavable Tip, 1 Protection Tip, 3 Batteries & charger, 1 box TRIOS Sleeves, 1 Wireless Receiver (TP-Link), Free Software Updates & Cloud Storage."
+    },
+    T3: {
+      name: "TRIOS 3 Scanner Wand (Lab CapEx)",
+      short: "TRIOS 3",
+      item: "22004000",
+      listMSRP: 18000,
+      price: 10550,
+      cost: 6800,
+      includes: "TRIOS 3 scanner & pod w/ USB-C port, 1 USB-C cable, 5 Autoclavable Scanner Tips, 1 Protection Tip, 1 Calibration Tip, 1 Calibration Kit, 1 USB Memory Stick, 1 3Shape subscription dongle, Free Software & Cloud Storage."
+    }
+  };
+
   // Full 26.1 Accessories & Apps Catalog + Updated PCs
   const ACCESSORIES_CATALOG = [
     // TRIOS 5 & 6
@@ -887,7 +942,7 @@
       backBtn.style.display = "inline-flex";
       backBtn.textContent = "← Home";
       bottomBar.classList.add("visible");
-      const titles = { PROMO: "Q4 Promotions", EDUGOV: "EDU / GOV", DSOGPO: "DSO & GPO Pricing" };
+      const titles = { PROMO: "Q4 Promotions", EDUGOV: "EDU / GOV", DSOGPO: "DSO & GPO Pricing", LABCAPEX: "Lab CapEx Program" };
       title.textContent = titles[state.mode];
       sub.textContent = "Configure Scanner & Hardware";
     } else if (viewName === "accessories") {
@@ -956,7 +1011,7 @@
 
   function openAccessoriesAddOn() {
     state.accAddOnMode = true;
-    const modeNames = { PROMO: "Q4 Promo", EDUGOV: state.subMode, DSOGPO: state.subMode };
+    const modeNames = { PROMO: "Q4 Promo", EDUGOV: state.subMode, DSOGPO: state.subMode, LABCAPEX: "Lab CapEx" };
     document.getElementById("addonModeText").textContent = `Attaching items to ${modeNames[state.mode]} quote`;
     document.getElementById("addonModeBanner").style.display = "flex";
     setView("accessories");
@@ -1020,7 +1075,7 @@
     tierPills.innerHTML = "";
     promoCard.style.display = state.mode === "PROMO" ? "block" : "none";
     dsoTradeCard.style.display = (state.mode === "DSOGPO" && state.subMode === "DSO") ? "block" : "none";
-    qtyWrap.style.display = state.mode === "DSOGPO" ? "inline-flex" : "none";
+    qtyWrap.style.display = (state.mode === "DSOGPO" || state.mode === "LABCAPEX") ? "inline-flex" : "none";
 
     if (state.mode === "DSOGPO") {
       tierCard.style.display = "block";
@@ -1030,7 +1085,7 @@
         const btn = document.createElement("button");
         btn.className = "pill-btn" + (state.tier === k ? " active" : "");
         btn.innerHTML = `${v.label}<small>${v.sub}</small>`;
-        btn.onclick = () => { state.tier = k; setupTiersAndScanners(); };
+        btn.onclick = () => { state.tier = k; setupTiersAndScanners(false); };
         tierPills.appendChild(btn);
       });
     } else {
@@ -1056,21 +1111,44 @@
         { k: "T6", l: "TRIOS 6", s: formatMoney(t.T6.price) },
         { k: "T3", l: "TRIOS 3", s: formatMoney(t.T3.price) }
       ];
+    } else if (state.mode === "LABCAPEX") {
+      availableScanners = [
+        { k: "T6", l: "TRIOS 6", s: "$17,380" },
+        { k: "T5", l: "TRIOS 5*", s: "$16,160 · CNC Only*" },
+        { k: "T3", l: "TRIOS 3", s: "$10,550" }
+      ];
     }
 
+    let scannerChanged = (arguments[0] !== false);
     if (!availableScanners.some(x => x.k === state.scanner)) {
       state.scanner = availableScanners[0].k;
+      scannerChanged = true;
     }
 
     availableScanners.forEach(sc => {
       const btn = document.createElement("button");
       btn.className = "pill-btn" + (state.scanner === sc.k ? " active" : "");
       btn.innerHTML = `${sc.l}<small>${sc.s}</small>`;
-      btn.onclick = () => { state.scanner = sc.k; setupTiersAndScanners(); };
+      btn.onclick = () => { state.scanner = sc.k; setupTiersAndScanners(true); };
       scPills.appendChild(btn);
     });
 
-    rebuildPcDropdown();
+    // Lab CapEx CNC Exclusive Notice
+    const cncNotice = document.getElementById("labCapexNotice");
+    if (state.mode === "LABCAPEX") {
+      cncNotice.style.display = "block";
+      if (state.scanner === "T5") {
+        cncNotice.className = "cnc-alert strong";
+        cncNotice.textContent = "⚠️ *CNC GROUP EXCLUSIVE: TRIOS 5 under the Lab CapEx program is ONLY available to labs that belong to the CNC Group.";
+      } else {
+        cncNotice.className = "cnc-alert subtle";
+        cncNotice.textContent = "*Note: TRIOS 5 in the Lab CapEx program is exclusively available to CNC Group member labs.";
+      }
+    } else {
+      cncNotice.style.display = "none";
+    }
+
+    rebuildPcDropdown(scannerChanged);
     if (state.mode === "PROMO") rebuildPromos();
     else renderAll();
   }
@@ -1081,7 +1159,7 @@
     renderAll();
   }
 
-  function rebuildPcDropdown() {
+  function rebuildPcDropdown(forceDefault) {
     const sel = document.getElementById("pcSelect");
     const prev = sel.value;
     sel.innerHTML = "";
@@ -1097,10 +1175,11 @@
       sel.appendChild(opt);
     });
 
-    if ([...sel.options].some(o => o.value === prev)) {
+    const defaultPc = (state.scanner === "T3" || state.scanner === "TCORE") ? "HP_ZBOOK" : "DELL_PRO";
+    if (!forceDefault && [...sel.options].some(o => o.value === prev)) {
       sel.value = prev;
     } else {
-      sel.value = (state.scanner === "T3" || state.scanner === "TCORE") ? "HP_ZBOOK" : "DELL_PRO";
+      sel.value = defaultPc;
     }
   }
 
@@ -1274,7 +1353,7 @@
     let quoteTitle = "TRIOS Quote & Proposal";
     let notes = [];
 
-    const qty = state.mode === "DSOGPO" ? state.scannerQty : 1;
+    const qty = (state.mode === "DSOGPO" || state.mode === "LABCAPEX") ? state.scannerQty : 1;
 
     if (state.mode !== "ACCESSORIES") {
       const pcKey = document.getElementById("pcSelect").value || "NONE";
@@ -1429,6 +1508,40 @@
             ]
           });
         }
+      } else if (state.mode === "LABCAPEX") {
+        const sc = LAB_CAPEX_DB[state.scanner];
+        scName = sc.name; scItem = sc.item; scList = sc.listMSRP; scPrice = sc.price; scCost = sc.cost;
+        poCode = sc.cncOnly ? "LAB CAPEX (CNC)" : "LAB CAPEX";
+        badgeText = sc.cncOnly ? "LAB CAPEX · CNC ONLY*" : "LAB CAPEX PROGRAM";
+        quoteTitle = "Enterprise Lab Purchase Program Quote";
+
+        if (sc.cncOnly) {
+          notes.push({
+            type: "red",
+            title: "⚠️ CNC Group Exclusive Eligibility",
+            items: [
+              `<strong>*CNC GROUP MEMBERS ONLY:</strong> TRIOS 5 under the Lab CapEx program is exclusively available to dental laboratories belonging to the <strong>CNC Group</strong>.`
+            ],
+            plain: [
+              "[CNC GROUP EXCLUSIVE REQUIREMENT]",
+              "* TRIOS 5 under Lab CapEx is ONLY available to labs belonging to the CNC Group."
+            ]
+          });
+        }
+
+        notes.push({
+          type: "blue",
+          title: "Enterprise Lab Purchase Program (CapEx) Details",
+          items: [
+            `<strong>Included in Box:</strong> ${sc.includes}`,
+            `<strong>TRIOS Corporate Care:</strong> Complimentary service plan for Year 1 (includes 5-year warranty, express replacement, dedicated support, training &amp; more). <strong>$1,500/year beginning Year 2.</strong>`
+          ],
+          plain: [
+            "[LAB CAPEX PROGRAM DETAILS]",
+            `* Included: ${sc.includes}`,
+            `* TRIOS Corporate Care: Complimentary Year 1 (5-yr warranty, express replacement, dedicated support & training). $1,500/yr beginning Year 2.`
+          ]
+        });
       }
 
       // Push Scanner Line
