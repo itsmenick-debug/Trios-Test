@@ -304,7 +304,7 @@
     <button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
     <div>
       <div class="brand-title" id="headerTitle">3Shape TRIOS</div>
-      <div class="brand-sub" id="headerSub">Q4 2026 Field Quote Builder</div>
+      <div class="brand-sub" id="headerSub">Q1 2027 Field Quote Builder</div>
     </div>
   </div>
   <div class="dealer-pill">
@@ -325,14 +325,14 @@
         <h2>Select Quote Type</h2>
         <p>Fast mobile pricing, rebates, margins &amp; SKUs</p>
       </div>
-      <span class="hero-badge">Q4 2026</span>
+      <span class="hero-badge">Q1 2027</span>
     </div>
 
     <div class="hub-grid">
       <button class="hub-tile" onclick="openMode('PROMO')">
         <div class="hub-icon">🏷️</div>
         <h3>Promotions</h3>
-        <p>Q4 Standard, Additional, Chairside, Denturist, ioConnect &amp; Trade-In/Up</p>
+        <p>Q1 Standard, Trade-In/Up, Multi-Location (3+), TRIOS 3 Bundle &amp; Studio Apps</p>
       </button>
 
       <button class="hub-tile" onclick="openAccessoriesStandalone()">
@@ -446,6 +446,12 @@
           <input type="number" id="reusableTipsQty" min="0" value="0" oninput="renderAll()">
         </div>
       </div>
+    </div>
+
+    <!-- Q1 Chairside Studio Apps Promo Card (PROMO tab only) -->
+    <div class="card" id="promoAppsCard" style="display:none;">
+      <div class="card-title">5. Chairside Studio Apps Promo (Code 40168)</div>
+      <div class="acc-list" id="promoAppsList"></div>
     </div>
 
     <!-- EDU Studio Apps Card (EDU tab only) -->
@@ -620,16 +626,11 @@
 
 <script>
   // --- DATA TABLES ---
-  const chairsideSoftware = [
-    { name: "Dental System C&B", item: "80240105", msrp: 3200, price: 1600, cost: 1100, desc: "Chairside Bundle" },
-    { name: "Model Builder", item: "80249000", msrp: 1750, price: 0, cost: 0, desc: "Chairside Bundle" },
-    { name: "Dental System C&B Training", item: "99005511", msrp: 715, price: 715, cost: 550, desc: "Virtual 1:1 Training, 6 hrs" }
-  ];
-
-  const denturistSoftware = [
-    { name: "Dental System Removables", item: "80243200", msrp: 5200, price: 2600, cost: 1800, desc: "Denturist Bundle" },
-    { name: "Model Builder", item: "80249000", msrp: 1750, price: 0, cost: 0, desc: "Denturist Bundle" },
-    { name: "Dental System Removables Training", item: "99005511", msrp: 715, price: 715, cost: 550, desc: "Virtual 1:1 Training, 6 hrs" }
+  const PROMO_STUDIO_APPS = [
+    { id: "80241166", name: "TRIOS Design Studio (1 Seat)", msrp: 1500, price: 1200, cost: 595, note: "20% off Q1 Promo (Code 40168) · Yr 2+ sub: $1,500/yr" },
+    { id: "85240081", name: "Implant Studio (1 Seat)", msrp: 2000, price: 1600, cost: 805, note: "20% off Q1 Promo (Code 40168) · Yr 2+ sub: $2,000/yr" },
+    { id: "80245531", name: "Clear Aligner Studio (2 Seats + 1250 exports)", msrp: 3030, price: 2424, cost: 1690, note: "20% off Q1 Promo (Code 40168) · Yr 2+ sub: $720/yr" },
+    { id: "80241398", name: "Splint Studio (1 Seat)", msrp: 770, price: 616, cost: 310, note: "20% off Q1 Promo (Code 40168) · Yr 2+ sub: $770/yr" }
   ];
 
   const govWarranty = [
@@ -684,32 +685,20 @@
     T6: {
       name: "TRIOS 6 Intraoral Scanner", short: "TRIOS 6", item: "22003200", listMSRP: 28800,
       promos: {
-        STANDARD: { name: "Standard Q4 Promotion", code: "40122", price: 27900, cost: 18500, rebate: 1500, combos: ["NONE", "TRADE"] },
-        ADDITIONAL: { name: "Additional Scanner Promo", code: "40123", price: 24800, cost: 17800, rebate: 0, combos: ["NONE"] },
-        CHAIRSIDE: { name: "Chairside Bundle", code: "40122/40158", price: 27400, cost: 18000, rebate: 1500, combos: ["NONE", "TRADE"], software: chairsideSoftware },
-        CHAIRSIDE_ADDL: { name: "Chairside Bundle (Add'l Scanner)", code: "40123/40158", price: 24300, cost: 17300, rebate: 0, combos: ["NONE"], software: chairsideSoftware },
-        DENTURIST: { name: "Denturist Bundle", code: "40122/40157", price: 27400, cost: 18000, rebate: 1500, combos: ["NONE", "TRADE"], software: denturistSoftware },
-        DENTURIST_ADDL: { name: "Denturist Bundle (Add'l Scanner)", code: "40123/40157", price: 24300, cost: 17300, rebate: 0, combos: ["NONE"], software: denturistSoftware },
-        IOC_AOT: { name: "ioConnect AOT Bundle", code: "40153", price: 26900, cost: 17500, rebate: 1500, combos: ["NONE"], kit: { name: "TruAbutment ioConnect AOT Kit", price: 3000, cost: 0 } },
-        IOC_STR: { name: "ioConnect Straumann Bundle", code: "40153", price: 26900, cost: 17500, rebate: 1500, combos: ["NONE"], kit: { name: "TruAbutment ioConnect Straumann Kit", price: 4000, cost: 0 } },
-        IOC_ADDL_AOT: { name: "ioConnect Add'l Scanner AOT", code: "40155", price: 23800, cost: 16800, rebate: 0, combos: ["NONE"], kit: { name: "TruAbutment ioConnect AOT Kit", price: 3000, cost: 0 } },
-        IOC_ADDL_STR: { name: "ioConnect Add'l Scanner Straumann", code: "40155", price: 23800, cost: 16800, rebate: 0, combos: ["NONE"], kit: { name: "TruAbutment ioConnect Straumann Kit", price: 4000, cost: 0 } }
+        STANDARD: { name: "Q1 TRIOS 6 Bundle", code: "40122", price: 27900, cost: 18500, rebate: 1755, tradeRebate: 6500, combos: ["NONE", "TRADE"] },
+        MULTI_LOC: { name: "Multi-Location / DSO Bundle (3+ Locations)", code: "40161", price: 20150, cost: 15115, rebate: 0, tradeRebate: 2000, combos: ["NONE", "DSO_TRADE"], isMultiLoc: true }
       }
     },
     T5: {
       name: "TRIOS 5 Intraoral Scanner", short: "TRIOS 5", item: "22004025", listMSRP: 26700,
       promos: {
-        STANDARD: { name: "Standard Q4 Promotion", code: "40119", price: 20200, cost: 13700, rebate: 1000, combos: ["NONE", "TRADE"] },
-        CHAIRSIDE: { name: "Chairside Bundle", code: "40119/40158", price: 19700, cost: 13200, rebate: 1000, combos: ["NONE", "TRADE"], software: chairsideSoftware },
-        DENTURIST: { name: "Denturist Bundle", code: "40119/40157", price: 19700, cost: 13200, rebate: 1000, combos: ["NONE", "TRADE"], software: denturistSoftware },
-        IOC_AOT: { name: "ioConnect AOT Bundle", code: "40154", price: 19200, cost: 12700, rebate: 1000, combos: ["NONE"], kit: { name: "TruAbutment ioConnect AOT Kit", price: 3000, cost: 0 } },
-        IOC_STR: { name: "ioConnect Straumann Bundle", code: "40154", price: 19200, cost: 12700, rebate: 1000, combos: ["NONE"], kit: { name: "TruAbutment ioConnect Straumann Kit", price: 4000, cost: 0 } }
+        STANDARD: { name: "Q1 TRIOS 5 Bundle", code: "40119", price: 20200, cost: 13700, rebate: 1000, tradeRebate: 5500, combos: ["NONE", "TRADE"] }
       }
     },
     T3: {
       name: "TRIOS 3 Intraoral Scanner", short: "TRIOS 3", item: "22004000", listMSRP: 18000,
       promos: {
-        VALUE: { name: "TRIOS 3 Refresh ($10,550)", code: "40120", price: 10550, cost: 6400, rebate: 0, combos: ["NONE"] }
+        BUNDLE_40164: { name: "TRIOS 3 + HP ZBook Bundle", code: "40164", price: 11995, cost: 7920, rebate: 0, combos: ["NONE"], freeZbook: true }
       }
     }
   };
@@ -786,7 +775,7 @@
     { id: "22002381", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Tips (3-Pack)", cost: 470, msrp: 495 },
     { id: "22002382", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Protection Tip", cost: 70, msrp: 90 },
     { id: "22002383", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Pod", cost: 135, msrp: 180 },
-    { id: "10036057", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS Ready Tips (Box of 25)", cost: 52, msrp: 75, note: "List price (Q4 Promo $50/$34 w/ scanner)" },
+    { id: "10036057", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS Ready Tips (Box of 25)", cost: 52, msrp: 75, note: "List price (Promo $50/$34 w/ scanner)" },
     { id: "22002384", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Battery Charger", cost: 300, msrp: 450 },
     { id: "22002385", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS 5/6 Battery (3-Pack)", cost: 300, msrp: 450 },
     { id: "80600142", cat: "T56", catLabel: "TRIOS 5/6", name: "TRIOS Wireless Adapter", cost: 80, msrp: 105 },
@@ -856,7 +845,8 @@
     scannerQty: 1,
     accFilter: "ALL",
     accAddOnMode: false,
-    cart: {}
+    cart: {},
+    promoApps: {}
   };
 
   document.getElementById("quoteDate").valueAsDate = new Date();
@@ -922,6 +912,7 @@
     const on = document.getElementById("dealerToggle").checked;
     document.body.classList.toggle("show-dealer-pricing", on);
     if (state.view === "config" && isEduContext()) renderEduAppsCard();
+    if (state.view === "config" && state.mode === "PROMO") renderPromoAppsCard();
     if (state.view === "accessories") renderAccessories();
     if (state.view === "quote") renderQuote();
   }
@@ -941,13 +932,13 @@
       backBtn.style.display = "none";
       bottomBar.classList.remove("visible");
       title.textContent = "3Shape TRIOS";
-      sub.textContent = "Q4 2026 Field Quote Builder";
+      sub.textContent = "Q1 2027 Field Quote Builder";
       updateHomeResume();
     } else if (viewName === "config") {
       backBtn.style.display = "inline-flex";
       backBtn.textContent = "← Home";
       bottomBar.classList.add("visible");
-      const titles = { PROMO: "Q4 Promotions", EDUGOV: "EDU / GOV", DSOGPO: "DSO & GPO Pricing", LABCAPEX: "Lab CapEx Program" };
+      const titles = { PROMO: "Q1 2027 Promotions", EDUGOV: "EDU / GOV", DSOGPO: "DSO & GPO Pricing", LABCAPEX: "Lab CapEx Program" };
       title.textContent = titles[state.mode];
       sub.textContent = "Configure Scanner & Hardware";
     } else if (viewName === "accessories") {
@@ -1016,7 +1007,7 @@
 
   function openAccessoriesAddOn() {
     state.accAddOnMode = true;
-    const modeNames = { PROMO: "Q4 Promo", EDUGOV: state.subMode, DSOGPO: state.subMode, LABCAPEX: "Lab CapEx" };
+    const modeNames = { PROMO: "Q1 Promo", EDUGOV: state.subMode, DSOGPO: state.subMode, LABCAPEX: "Lab CapEx" };
     document.getElementById("addonModeText").textContent = `Attaching items to ${modeNames[state.mode]} quote`;
     document.getElementById("addonModeBanner").style.display = "flex";
     setView("accessories");
@@ -1105,9 +1096,9 @@
     let availableScanners = [];
     if (state.mode === "PROMO") {
       availableScanners = [
-        { k: "T6", l: "TRIOS 6", s: "$27,900+" },
-        { k: "T5", l: "TRIOS 5", s: "$20,200+" },
-        { k: "T3", l: "TRIOS 3", s: "$10,550" }
+        { k: "T6", l: "TRIOS 6", s: "$27,900 / $20,150" },
+        { k: "T5", l: "TRIOS 5", s: "$20,200" },
+        { k: "T3", l: "TRIOS 3", s: "$11,995 w/ PC" }
       ];
     } else if (state.mode === "EDUGOV") {
       const db = EDUGOV_DB[state.subMode].scanners;
@@ -1180,11 +1171,16 @@
       } else if (pc.onlyFor && !pc.onlyFor.includes(state.scanner)) {
         return;
       }
-      const msrp = (isDSO && pc.dsoMsrp) ? pc.dsoMsrp : pc.msrp;
-      const cost = (isDSO && pc.dsoCost) ? pc.dsoCost : pc.cost;
+      const isFreeZbook = (state.mode === "PROMO" && state.scanner === "T3" && k === "HP_ZBOOK");
+      const msrp = isFreeZbook ? 0 : ((isDSO && pc.dsoMsrp) ? pc.dsoMsrp : pc.msrp);
+      const cost = isFreeZbook ? 0 : ((isDSO && pc.dsoCost) ? pc.dsoCost : pc.cost);
       const opt = document.createElement("option");
       opt.value = k;
-      opt.textContent = k === "NONE" ? `${pc.name} ($0)` : `${pc.name} (${formatMoney(msrp)} | Cost: ${formatMoney(cost)})`;
+      if (isFreeZbook) {
+        opt.textContent = `${pc.name} ($0 Included in Bundle 40164)`;
+      } else {
+        opt.textContent = k === "NONE" ? `${pc.name} ($0)` : `${pc.name} (${formatMoney(msrp)} | Cost: ${formatMoney(cost)})`;
+      }
       sel.appendChild(opt);
     });
 
@@ -1228,7 +1224,13 @@
       p.combos.forEach(ck => {
         const opt = document.createElement("option");
         opt.value = ck;
-        opt.textContent = ck === "NONE" ? "None (Keep Standard Rebate)" : `Trade-In / Trade-Up ($${state.scanner === "T6" ? "4,500" : "3,500"} Rebate)`;
+        if (ck === "NONE") {
+          opt.textContent = p.rebate > 0 ? `None (Keep $${p.rebate.toLocaleString()} Standard Rebate)` : "None";
+        } else if (ck === "DSO_TRADE") {
+          opt.textContent = "DSO Trade-In / Trade-Up ($2,000 Rebate)";
+        } else {
+          opt.textContent = `Trade-In / Trade-Up ($${(p.tradeRebate || 0).toLocaleString()} Rebate)`;
+        }
         comboSel.appendChild(opt);
       });
     }
@@ -1253,13 +1255,53 @@
     updateBottomBar();
   }
 
+  function updatePromoAppQty(id, delta) {
+    const next = (state.promoApps[id] || 0) + delta;
+    if (next <= 0) delete state.promoApps[id];
+    else state.promoApps[id] = next;
+    renderPromoAppsCard();
+    updateBottomBar();
+  }
+
+  function renderPromoAppsCard() {
+    const card = document.getElementById("promoAppsCard");
+    const list = document.getElementById("promoAppsList");
+    if (state.mode !== "PROMO") {
+      card.style.display = "none";
+      return;
+    }
+    card.style.display = "block";
+    list.innerHTML = "";
+    PROMO_STUDIO_APPS.forEach(item => {
+      const qty = state.promoApps[item.id] || 0;
+      const div = document.createElement("div");
+      div.className = "acc-item" + (qty > 0 ? " in-cart" : "");
+      div.innerHTML = `
+        <div class="acc-info">
+          <div class="acc-name">${item.name}</div>
+          <div class="acc-meta">SKU #${item.id} · ${item.note}</div>
+          <div class="acc-prices">
+            <span class="acc-msrp">Promo: ${formatMoney(item.price)} <s style="color:var(--text-muted); font-weight:500;">${formatMoney(item.msrp)}</s></span>
+            <span class="acc-cost dealer-only">Cost: ${formatMoney(item.cost)}</span>
+          </div>
+        </div>
+        <div class="stepper">
+          <button onclick="updatePromoAppQty('${item.id}', -1)">−</button>
+          <span>${qty}</span>
+          <button onclick="updatePromoAppQty('${item.id}', 1)">+</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
   function renderEduAppsCard() {
     const card = document.getElementById("eduAppsCard");
     const list = document.getElementById("eduAppsList");
     const extraTitle = document.getElementById("extraAccTitle");
     if (!isEduContext()) {
       card.style.display = "none";
-      extraTitle.textContent = "5. Extra Accessories & Studio Apps";
+      extraTitle.textContent = state.mode === "PROMO" ? "6. Extra Accessories & Studio Apps" : "5. Extra Accessories & Studio Apps";
       return;
     }
     card.style.display = "block";
@@ -1386,58 +1428,88 @@
 
         scName = sc.name; scItem = sc.item; scList = sc.listMSRP; scPrice = p.price; scCost = p.cost;
         swList = p.software || []; kit = p.kit || null;
-        poCode = p.code; badgeText = `PO CODE: ${p.code}`;
+        const hasPromoApps = Object.keys(state.promoApps).length > 0;
+        poCode = hasPromoApps ? `${p.code}/40168` : p.code;
+        badgeText = `PO CODE: ${poCode}`;
 
         if (combo === "TRADE") {
-          rebateTotal = state.scanner === "T6" ? 4500 : 3500;
+          rebateTotal = p.tradeRebate || (state.scanner === "T6" ? 6500 : 5500);
           rebateLabel = "3Shape Trade-In/Up Rebate Check:";
           notes.push({
             type: "blue",
-            title: "Trade-In / Trade-Up Program Instructions",
+            title: "Q1 Trade-In / Trade-Up Program Instructions",
             items: [
-              `<strong>Pre-Approval Required:</strong> Complete trade pre-approval prior to purchase at <a href="https://www.3shape.com/en-us/redeem" target="_blank">3shape.com/redeem</a>.`,
-              `<strong>Fulfillment:</strong> Return trade scanner per confirmation email; rebate check is issued directly to the end-user upon receipt.`
+              `<strong>Submit Within 30 Days:</strong> Customer must complete the trade process within 30 days of invoice at <a href="https://www.3shape.com/en-us/redeem" target="_blank">3shape.com/redeem</a>.`,
+              `<strong>Fulfillment:</strong> Follow 3Shape confirmation instructions to return trade scanner; rebate check is issued directly to the customer with proof of purchase.`
             ],
             plain: [
-              "[TRADE-IN / TRADE-UP INSTRUCTIONS]",
-              "* Pre-Approval Required Prior to Purchase: https://www.3shape.com/en-us/redeem",
-              "* Follow 3Shape confirmation email to return trade scanner for direct rebate check."
+              "[Q1 TRADE-IN / TRADE-UP INSTRUCTIONS]",
+              "* Complete trade process within 30 days of invoice: https://www.3shape.com/en-us/redeem",
+              "* Follow 3Shape instructions to return trade scanner for direct rebate check."
+            ]
+          });
+        } else if (combo === "DSO_TRADE") {
+          rebateTotal = 2000;
+          rebateLabel = "DSO Trade-In Rebate Check:";
+          notes.push({
+            type: "blue",
+            title: "DSO Trade-In / Trade-Up Instructions",
+            items: [
+              `<strong>Pre-Approval:</strong> Complete form at <a href="https://www.3shape.com/en-us/promo/trios-dso-trade-in" target="_blank">3shape.com/en-us/promo/trios-dso-trade-in</a>.`,
+              `<strong>Fulfillment:</strong> $2,000 trade rebate applies upon return of trade scanner.`
+            ],
+            plain: [
+              "[DSO TRADE-IN INSTRUCTIONS]",
+              "* Pre-Approval: https://www.3shape.com/en-us/promo/trios-dso-trade-in ($2,000 trade rebate)"
             ]
           });
         } else if (p.rebate > 0) {
           rebateTotal = p.rebate;
           notes.push({
             type: "blue",
-            title: "Q4 Mail-In Rebate Instructions & Requirements",
+            title: "Q1 2027 Mail-In Rebate Instructions & Requirements",
             items: [
-              `<strong>Submit Form:</strong> End-user must submit within 30 calendar days of invoice at <a href="https://l.3shape.com/26Q4" target="_blank">https://l.3shape.com/26Q4</a>.`,
-              `<strong>Qualification:</strong> Sale must be within 5% of promotional MSRP. Check issued directly to end-user with proof of purchase.`
+              `<strong>Submit Form:</strong> End-user must submit within 30 calendar days of customer invoice at <a href="https://l.3shape.com/27Q1" target="_blank">https://l.3shape.com/27Q1</a>.`,
+              `<strong>Qualification:</strong> Sale to end-user must be within 5% of promotional scanner MSRP. Check issued directly to end-user with proof of purchase.`
             ],
             plain: [
-              "[Q4 MAIL-IN REBATE INSTRUCTIONS]",
-              "* Submit within 30 calendar days of invoice: https://l.3shape.com/26Q4",
-              "* Requirement: Sale must be within 5% of promotional MSRP."
+              "[Q1 2027 MAIL-IN REBATE INSTRUCTIONS]",
+              "* Submit within 30 calendar days of invoice: https://l.3shape.com/27Q1",
+              "* Requirement: Sale to end-user must be within 5% of promotional scanner MSRP."
             ]
           });
         }
 
-        if (p.name.includes("Chairside")) {
+        if (p.isMultiLoc) {
           notes.push({
-            type: "green",
-            title: "Chairside Bundle Perks",
+            type: "red",
+            title: "Multi-Location Offer Requirements & Inclusions (Code 40161)",
             items: [
-              `<strong>Printer/Mill Discounts:</strong> Asiga MAX 2 (-$750), Asiga ULTRA (-$1,250), Asiga PRO 4K (-$1,750), Formlabs 4B Complete (-$1,000).`,
-              `<strong>Design Credits:</strong> $300 included ($200 Automate + $100 Human Design).`
+              `<strong>Eligibility:</strong> Customer must be the legal owner of 3 or more practices. Valid through March 31, 2027.`,
+              `<strong>Bonus Consumables:</strong> Includes <strong>3 boxes of TRIOS Ready Tips ($150 value)</strong>.`,
+              `<strong>TRIOS Corporate Care:</strong> 1st year included. After Year 1, stay on TRIOS Corporate Care ($1,850/yr) or opt for free TRIOS Only.`
             ],
-            plain: ["+ Chairside Bundle: Asiga/Formlabs printer discounts & $300 Design Credits included."]
+            plain: [
+              "[MULTI-LOCATION OFFER - CODE 40161]",
+              "* Eligibility: Legal owner of 3+ practices (valid thru 3/31/2027).",
+              "* Includes 3 boxes of TRIOS Ready Tips ($150 value).",
+              "* 1st year TRIOS Corporate Care included ($1,850/yr after Yr 1 or opt for free TRIOS Only)."
+            ]
           });
         }
-        if (p.name.includes("Denturist")) {
+
+        if (p.freeZbook) {
           notes.push({
-            type: "green",
-            title: "Denturist Bundle Perks",
-            items: [`<strong>Design Credits:</strong> $300 included ($200 Automate + $100 Human Design).`],
-            plain: ["+ Denturist Bundle: $300 Design Credits included."]
+            type: "blue",
+            title: "TRIOS 3 + HP ZBook Bundle Notes (Code 40164)",
+            items: [
+              `<strong>Included Laptop:</strong> HP ZBook X G1i w/ 3-Yr Support (#20000256) is included at $0 under Promo 40164.`,
+              `<strong>Terms:</strong> Valid through March 31, 2027. Not combinable with Trade Program or DSO/GPO/EDU/GOV pricing.`
+            ],
+            plain: [
+              "[TRIOS 3 BUNDLE - CODE 40164]",
+              "* Includes HP ZBook X G1i (#20000256) at $0. Valid thru 3/31/2027. Not combinable with Trade Program."
+            ]
           });
         }
       } else if (state.mode === "EDUGOV") {
@@ -1580,11 +1652,13 @@
 
       // Push PC / Cart
       if (pcKey !== "NONE") {
-        const pcMsrp = (isDSO && pc.dsoMsrp) ? pc.dsoMsrp : pc.msrp;
-        const pcCost = (isDSO && pc.dsoCost) ? pc.dsoCost : pc.cost;
+        const isFreeZbook = (state.mode === "PROMO" && state.scanner === "T3" && pcKey === "HP_ZBOOK");
+        const pcMsrp = isFreeZbook ? 0 : ((isDSO && pc.dsoMsrp) ? pc.dsoMsrp : pc.msrp);
+        const pcCost = isFreeZbook ? 0 : ((isDSO && pc.dsoCost) ? pc.dsoCost : pc.cost);
+        const pcSub = isFreeZbook ? `Included at $0 w/ Promo 40164 · Item #${pc.item}` : `Item #${pc.item}`;
         lines.push({
           name: qty > 1 ? `${pc.name} (×${qty})` : pc.name,
-          sub: `Item #${pc.item}`,
+          sub: pcSub,
           cost: pcCost * qty, msrp: pc.msrp * qty, price: pcMsrp * qty
         });
         itemCodes.push(qty > 1 ? `${pc.item} (×${qty})` : pc.item);
@@ -1625,22 +1699,42 @@
         totalCost += rt.cost * reusableTipsQty;
       }
 
-      // Standard Perks Box (for Promo)
+      // Push Q1 Chairside Studio Apps Promo (Code 40168)
       if (state.mode === "PROMO") {
+        Object.entries(state.promoApps).forEach(([id, pQty]) => {
+          const app = PROMO_STUDIO_APPS.find(x => x.id === id);
+          if (!app) return;
+          lines.push({
+            name: pQty > 1 ? `${app.name} (×${pQty})` : app.name,
+            sub: `Q1 Studio App Promo (Code 40168) · SKU #${app.id}`,
+            cost: app.cost * pQty, msrp: app.msrp * pQty, price: app.price * pQty
+          });
+          itemCodes.push(pQty > 1 ? `${app.id} (×${pQty})` : app.id);
+          listTotal += app.msrp * pQty; invoiceTotal += app.price * pQty; totalCost += app.cost * pQty;
+        });
+
+        const pKeyCur = document.getElementById("promoSelect").value;
+        const isMultiLocCur = (state.scanner === "T6" && pKeyCur === "MULTI_LOC");
+        const perkItems = [];
+        const perkPlain = ["Included Perks:"];
+        if (state.scanner === "T6") {
+          perkItems.push(`<strong>Dx Plus AI Diagnostic Software:</strong> 6-month free trial (auto-converts to paid subscription unless cancelled).`);
+          perkPlain.push("+ Dx Plus AI Diagnostic Software: 6-month free trial");
+        }
+        perkItems.push(`<strong>FREE 2-Hour TRIOS Masterclass:</strong> 1-on-1 virtual training ($500 value; promo code provided post-purchase with proof of purchase).`);
+        perkPlain.push("+ Free 2-Hour TRIOS Masterclass ($500 Value; code provided post-purchase)");
+        if (!isMultiLocCur) {
+          perkItems.push(`<strong>1st Year TRIOS Care Included:</strong> Complimentary warranty &amp; support with option to switch to free TRIOS Only plan after Year 1.`);
+          perkPlain.push("+ 1st Year TRIOS Care included (option to switch to free TRIOS Only after Yr 1)");
+        }
+        perkItems.push(`<strong>White Glove Onboarding &amp; 3Shape Unite:</strong> Connect seamlessly to 20,000+ labs.`);
+        perkPlain.push("+ White Glove Onboarding & 3Shape Unite (connect to 20,000+ labs)");
+
         notes.push({
           type: "green",
           title: "Included with This Configuration",
-          items: [
-            `<strong>FREE 2-Hour TRIOS Masterclass:</strong> 1-on-1 virtual training ($500 value, Code: <code>TRIOSQ4FREE</code>).`,
-            `<strong>$1,000 3Shape Lab Credit:</strong> Redeem via <a href="https://3shape.com/labcredit" target="_blank">3shape.com/labcredit</a>.`,
-            `<strong>1st Year TRIOS Care Included:</strong> Full warranty &amp; support with option to switch to free TRIOS Only plan after Year 1.`
-          ],
-          plain: [
-            "Included Perks:",
-            "+ Free 2-Hour TRIOS Masterclass ($500 Value, Code: TRIOSQ4FREE)",
-            "+ $1,000 3Shape Lab Credit (https://3shape.com/labcredit)",
-            "+ 1st Year TRIOS Care included (option to switch to free TRIOS Only after Yr 1)"
-          ]
+          items: perkItems,
+          plain: perkPlain
         });
       }
     } else {
@@ -1675,6 +1769,7 @@
 
   function renderAll() {
     updateTipLabels();
+    renderPromoAppsCard();
     renderEduAppsCard();
     renderAttachedChips();
     updateBottomBar();
@@ -1682,7 +1777,8 @@
 
   function updateBottomBar() {
     const q = calculateQuote();
-    const accCount = state.mode === "LABCAPEX" ? 0 : Object.values(state.cart).reduce((a, b) => a + b, 0);
+    const promoAppCount = state.mode === "PROMO" ? Object.values(state.promoApps).reduce((a, b) => a + b, 0) : 0;
+    const accCount = state.mode === "LABCAPEX" ? 0 : (Object.values(state.cart).reduce((a, b) => a + b, 0) + promoAppCount);
     const lbl = document.getElementById("bbLabel");
     const price = document.getElementById("bbPrice");
     const btn = document.getElementById("bbActionBtn");
@@ -1730,7 +1826,7 @@
     if (dr || prac) clientHtml += `Prepared for: <strong>${dr || prac}</strong>${dr && prac ? " | " + prac : ""}<br>`;
     clientHtml += `Date: ${dateStr}`;
     if (rep) clientHtml += ` | Rep: <strong>${rep}</strong>`;
-    if (state.mode === "PROMO") clientHtml += ` | Valid thru: Dec 31, 2026`;
+    if (state.mode === "PROMO") clientHtml += ` | Valid thru: Mar 31, 2027`;
     document.getElementById("outClientBlock").innerHTML = clientHtml;
 
     // Dealer Box
@@ -1823,6 +1919,7 @@
 
   function resetAll() {
     state.cart = {};
+    state.promoApps = {};
     state.scannerQty = 1;
     document.getElementById("readyTipsQty").value = 0;
     document.getElementById("reusableTipsQty").value = 0;
